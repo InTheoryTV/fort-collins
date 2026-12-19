@@ -232,6 +232,16 @@ def classify(url, result):
     if status == 0:
         if is_wall_host(host):
             return "wall", result.get("error", "no response")
+        err = (result.get("error") or "").lower()
+        # A domain that cannot resolve is a dead door and says so. A TLS handshake
+        # that timed out, a reset pipe, an EOF mid-negotiation: the publisher never
+        # received the question, so it cannot be the answer. Calling that dead
+        # blames a working door for this machine's network, and the USGS stream
+        # gauge took a six second handshake and got called dead for it once.
+        transport = ("handshake", "timed out", "timeout", "reset by peer", "eof occurred",
+                     "connection aborted", "unable to connect", "temporary failure")
+        if any(p in err for p in transport):
+            return "skip", f"no answer from this machine ({result.get('error')}); the connection never completed, so the publisher never answered"
         return "dead", result.get("error", "no response")
 
     prolog = result["body"][:200].lstrip()
@@ -472,6 +482,12 @@ def main():
         f"{len(buckets['skip'])} unreachable from here, "
         f"{len(buckets['soft'])} soft-404, {len(buckets['dead'])} dead."
     )
+    # A run where a third of the doors could not be reached proves nothing about
+    # the doors. Silence from a broken network must not read as a clean bill.
+    if len(buckets["skip"]) > 12:
+        print(f"\nInconclusive: {len(buckets['skip'])} doors unreachable from this machine. "
+              "That is a network fault here, not a verdict on the publishers. Re-run elsewhere.")
+        return 1
     if buckets["dead"] or buckets["soft"] or live_problems or banned_hits:
         print("Not clean. Fix or remove the lines above before publishing.")
         return 1
