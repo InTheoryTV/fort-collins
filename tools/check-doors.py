@@ -309,8 +309,6 @@ def compare_live():
 
 def check_endpoint():
     """The merged events endpoint is a promise, so test the promise."""
-    from urllib.parse import urlparse
-
     problems = []
     url = f"{SELF_ORIGIN}/api/upcoming.json"
     result = fetch(url, cap=2_000_000)
@@ -320,7 +318,7 @@ def check_endpoint():
         payload = json.loads(result["body"].decode("utf-8"))
     except Exception as exc:
         return [f"api/upcoming.json: not JSON ({exc})"]
-    for key in ("updatedAt", "timezone", "sources", "events", "undatedPointers", "skippedSources"):
+    for key in ("updatedAt", "timezone", "sources", "events", "undatedPointers", "skippedSources", "counts"):
         if key not in payload:
             problems.append(f"api/upcoming.json: missing {key}")
     if payload.get("timezone") != "America/Denver":
@@ -331,16 +329,27 @@ def check_endpoint():
     admin = [e for e in events + (payload.get("undatedPointers") or []) if re.search(r"(^|//)admin\.|\.admin\.|localhost", e.get("url") or "")]
     if admin:
         problems.append(f"api/upcoming.json: {len(admin)} back-office URLs leaked into item links")
-    bad = [e for e in events if not (e.get("start") and e.get("url") and e.get("publisher"))]
+    # An item must carry a publisher, a link, and either a clock time or the
+    # calendar day its publisher named. A bare day is honest; a day dressed up as
+    # a clock time is what put Sunday events at five in the afternoon Saturday.
+    bad = [e for e in events if not ((e.get("start") or e.get("date")) and e.get("url") and e.get("publisher"))]
     if bad:
-        problems.append(f"api/upcoming.json: {len(bad)} dated items missing start, url, or publisher")
+        problems.append(f"api/upcoming.json: {len(bad)} items missing a time-or-day, url, or publisher")
+    doubled = [e for e in events if e.get("date") and (e.get("start") or e.get("startUtc"))]
+    if doubled:
+        problems.append(f"api/upcoming.json: {len(doubled)} items carry a date and a start; a day-only item must have null start")
+    shifted = [e for e in events if str(e.get("startUtc") or "").endswith(("T00:00:00.000Z", "T00:00:00Z"))]
+    if shifted:
+        problems.append(
+            f"api/upcoming.json: {len(shifted)} items sit on UTC midnight, which is the date-only-string bug"
+            f" reappearing, e.g. {shifted[0].get('title')!r}. Publish the day, not a shifted time."
+        )
     ok_sources = [s["id"] for s in payload.get("sources", []) if s.get("included")]
     if len(ok_sources) < 3:
         problems.append(f"api/upcoming.json: only {len(ok_sources)} sources answered: {ok_sources}")
     # The whole point of the cache is that a busy day does not turn into a
-    # hundred requests to five publishers. Vercel strips s-maxage from the header
-    # the client sees, so the only honest proof is the cache header itself.
-    second = fetch(url)
+    # hundred requests to a handful of publishers. Vercel strips s-maxage from the
+    # header the client sees, so the only honest proof is the cache header itself.
     cache_state = None
     try:
         # fetch() returns a body, not headers, so read the cache header directly.

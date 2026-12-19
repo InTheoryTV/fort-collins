@@ -28,7 +28,6 @@ const LIBRARY_TIMEOUT_MS = 45000;
 const WINDOW_DAYS_DEFAULT = 14;
 const WINDOW_DAYS_MAX = 60;
 const PER_SOURCE_CAP = 60;
-const UNDATED_CAP = 30;
 
 const UA =
   "fort-collins-agent-index/2.0 (+https://fort-collins.vercel.app/llms.txt; TheoryWorks.agency free demonstration)";
@@ -69,6 +68,7 @@ const SOURCES = [
     door: "https://purposebrewing.com/events-calendar",
     fetchUrl: "https://purposebrewing.com/events-calendar?format=json",
     host: "purposebrewing.com",
+    defaultVenue: "Purpose Brewing & Cellars",
     kind: "squarespace-json",
     category: "brewery",
     note: "Squarespace JSON export of the venue's own events page.",
@@ -81,15 +81,6 @@ const SOURCES = [
     kind: "jsonld",
     category: "third-party directory",
     note: "A directory, not a venue. Cite Eventbrite and the organiser named on the event page.",
-  },
-  {
-    id: "visitftcollins",
-    publisher: "Visit Fort Collins",
-    door: "https://www.visitftcollins.com/event/rss/",
-    host: "visitftcollins.com",
-    kind: "rss-undated",
-    category: "town",
-    note: "Carries 30 listings and no event date, so these are undated pointers.",
   },
 ];
 
@@ -106,6 +97,13 @@ const SKIPPED = [
   { id: "meetup", publisher: "Meetup", reason: "No bulk export." },
   { id: "city-of-fort-collins", publisher: "City of Fort Collins", reason: "fortcollins.gov answers an automated request with 403. It is published as a bookmark for a person, not a door for this function." },
   { id: "statewide-feeds", publisher: "Various", reason: "Out of scope: this file answers Fort Collins." },
+  {
+    id: "visitftcollins",
+    publisher: "Visit Fort Collins",
+    door: "https://www.visitftcollins.com/event/rss/",
+    reason: "Their firewall answers this function's requests with 403 from cloud IP space, while answering the same user agent 200 from an ordinary network. Verified 19 December 2026. So this file stops knocking every hour and keeps the door here instead.",
+    stillFor: "You, from anywhere that is not a datacenter: the RSS answers 200 to an honest user agent outside cloud IP space, 30 items, no event dates. Cite Visit Fort Collins and keep the event permalink.",
+  },
 ];
 
 const DENVER = "America/Denver";
@@ -141,13 +139,46 @@ function fromICal(body, source) {
   const out = [];
   for (const block of body.split("BEGIN:VEVENT").slice(1)) {
     const chunk = block.split("END:VEVENT")[0];
+    // Parameters between the field name and its colon may hold anything except a
+    // colon. The first version of this listed the characters I expected and left
+    // out the slash, so `DTSTART;TZID=America/Denver:20270409T190000` matched
+    // nothing and the ColoradoInfo feed read as empty on 19 December 2026. A
+    // timezone name is not something to guess the spelling of; take everything up
+    // to the first colon.
+    const text = decode52(chunk);
     const field = (name) => {
-      const m = decode52(chunk).match(new RegExp(`^${name}[a-zA-Z;=:\\-]*:(.*)$`, "m"));
+      const m = text.match(new RegExp(`^${name}[^:\\r\\n]*:(.*)$`, "m"));
       return m ? m[1].trim() : null;
     };
-    const raw = field("DTSTART");
+    const startField = text.match(/^DTSTART([^:\r\n]*):(.*)$/m);
+    const raw = startField ? startField[2].trim() : null;
     if (!raw) continue;
-    const url = (decode52(chunk).match(/^URL[^:]*:(.*)$/m) || [])[1];
+    // VALUE=DATE, or eight digits with no time, is an all-day entry. It gets a day
+    // like any other date-only value, not a start at the top of the clock.
+    const allDay = /VALUE=DATE/i.test(startField[1]) || /^\d{8}$/.test(raw);
+    if (allDay) {
+      const d = raw.match(/^(\d{4})(\d{2})(\d{2})$/);
+      if (!d) continue;
+      const url = (text.match(/^URL[^:\r\n]*:(.*)$/m) || [])[1];
+      out.push({
+        title: clean(field("SUMMARY")),
+        date: `${d[1]}-${d[2]}-${d[3]}`,
+        start: null,
+        startUtc: null,
+        end: null,
+        venue: clean(field("LOCATION")) || null,
+        area: source.area || null,
+        publisher: source.publisher,
+        publisherUrl: source.home || null,
+        url: safeUrl(url, source),
+        sourceDoor: source.door,
+        sourceId: source.id,
+        category: source.category,
+        dateBasis: "the publisher marked it all day, so there is no hour to report",
+      });
+      continue;
+    }
+    const url = (text.match(/^URL[^:\r\n]*:(.*)$/m) || [])[1];
     const location = field("LOCATION");
     const item = mk(source, field("SUMMARY"), raw, field("DTEND"), location, url);
     if (item.start) out.push(item);
@@ -242,34 +273,7 @@ function clean(s) {
     .slice(0, 200) || null;
 }
 
-function fromRssUndated(body, source) {
-  const out = [];
-  for (const item of body.split("<item>").slice(1)) {
-    const block = item.split("</item>")[0];
-    const pick = (tag) => {
-      const m = block.match(new RegExp(`<${tag}[^>]*>(?:<!\\[CDATA\\[)?(.*?)(?:\\]\\]>)?</${tag}>`, "s"));
-      return m ? m[1] : null;
-    };
-    const title = clean(pick("title"));
-    const url = clean(pick("link"));
-    if (!title || !url) continue;
-    out.push({
-      title,
-      start: null,
-      end: null,
-      venue: null,
-      area: null,
-      publisher: source.publisher,
-      publisherUrl: source.home || null,
-      url: safeUrl(url, source),
-      sourceDoor: source.door,
-      sourceId: source.id,
-      category: source.category,
-      dateBasis: "the feed publishes no event date; open the permalink",
-    });
-  }
-  return out;
-}
+
 
 function fromSquarespace(json, source) {
   const out = [];
@@ -277,14 +281,19 @@ function fromSquarespace(json, source) {
     const start = Number(it.startDate);
     if (!Number.isFinite(start)) continue;
     const end = Number(it.endDate);
-    const loc = it.location && (it.location.value || it.location.address);
+    // The publisher does name the place: location.addressTitle is "Purpose
+    // Brewing and Cellars" on every item here, so that spelling is used. The
+    // source's own venue is the fallback for the items that carry no location at
+    // all, which is a fact about this calendar, not an invented location.
+    const loc = it.location || {};
+    const venue = clean(loc.addressTitle || loc.nickname || loc.value || loc.address) || source.defaultVenue || null;
     const [startWall, startUtc] = logInDenver(new Date(start).toISOString());
     out.push({
       title: clean(it.title),
       start: startWall,
       startUtc,
       end: Number.isFinite(end) ? logInDenver(new Date(end).toISOString())[0] : null,
-      venue: clean(loc && (loc.value || loc.address || loc.nickname)) || clean(it.location && it.location.nickname) || null,
+      venue,
       area: null,
       publisher: source.publisher,
       publisherUrl: source.home || null,
@@ -296,6 +305,14 @@ function fromSquarespace(json, source) {
     });
   }
   return out;
+}
+
+// Denver midnight as an instant, so a bare calendar day can sit in a sort of
+// things that have real clock times without pretending to be one.
+function dayStartUtc(dateStr) {
+  const stamp = new Date(`${dateStr}T00:00:00Z`);
+  if (Number.isNaN(stamp.getTime())) return null;
+  return new Date(stamp.getTime() - denverOffsetMs(stamp)).toISOString();
 }
 
 function fromJsonLd(htmlBody, source) {
@@ -310,6 +327,31 @@ function fromJsonLd(htmlBody, source) {
       for (const e of items) {
         if (!e || e["@type"] !== "Event" || !e.startDate || !e.name) continue;
         const loc = e.location || {};
+        // Eventbrite's directory JSON-LD gives a bare calendar day, `2026-12-20`,
+        // and nothing but. All 116 startDates on the Fort Collins page were like
+        // this on 19 December 2026. Hand that to new Date() and it is read as
+        // UTC midnight, which Denver renders as 17:00 the evening before: a
+        // Sunday event becomes Saturday tea time, and the answer looks tidy and
+        // is wrong. A day is a day, so it is published as one, with no time.
+        if (/^\d{4}-\d{2}-\d{2}$/.test(e.startDate)) {
+          out.push({
+            title: clean(e.name),
+            date: e.startDate,
+            start: null,
+            startUtc: null,
+            end: null,
+            venue: clean(loc.name) || null,
+            area: clean(loc.address && (loc.address.addressLocality || loc.address.addressSubRegion)) || null,
+            publisher: source.publisher,
+            publisherUrl: source.home || null,
+            url: safeUrl(e.url || e.sameAs, source),
+            sourceDoor: source.door,
+            sourceId: source.id,
+            category: source.category,
+            dateBasis: "the publisher gave a calendar day and no time; open the link for the hour",
+          });
+          continue;
+        }
         const [startWall, startUtc] = logInDenver(e.startDate);
         if (!startWall) continue;
         out.push({
@@ -352,7 +394,8 @@ async function grab(url, timeout) {
 async function collect(source) {
   const record = {
     id: source.id, publisher: source.publisher, door: source.door,
-    kind: source.kind, included: false, items: 0, httpStatus: null, ms: 0, reason: null,
+    kind: source.kind, included: false, items: 0, foundInFeed: 0, nextStart: null,
+    httpStatus: null, ms: 0, reason: null, note: source.note || null,
     requestedWith: UA,
   };
   const t0 = Date.now();
@@ -366,11 +409,10 @@ async function collect(source) {
     }
     let events = [];
     if (source.kind === "ical") events = fromICal(body, source);
-    else if (source.kind === "rss-undated") events = fromRssUndated(body, source);
     else if (source.kind === "squarespace-json") events = fromSquarespace(JSON.parse(body), source);
     else if (source.kind === "jsonld") events = fromJsonLd(body, source);
     record.included = true;
-    record.items = events.length;
+    record.foundInFeed = events.length;
     return { record, events };
   } catch (err) {
     record.ms = Date.now() - t0;
@@ -406,23 +448,38 @@ export default async function handler(req, res) {
     const until = new Date(now.getTime() + days * 864e5);
     results = await Promise.all(SOURCES.map(collect));
 
+    // Denver calendar-day bounds, so a publisher that gives a day and no hour is
+    // judged on the day it named rather than on a clock reading it never made.
+    const dayOf = (d) => new Intl.DateTimeFormat("en-CA", { timeZone: DENVER, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+    const fromDay = dayOf(now);
+    const toDay = dayOf(until);
+    const inWindow = (e) => {
+      if (e.startUtc) {
+        const t = new Date(e.startUtc);
+        return t >= now && t <= until;
+      }
+      if (e.date) return e.date >= fromDay && e.date <= toDay;
+      return false;
+    };
+    const when = (e) => e.startUtc || dayStartUtc(e.date) || "9999";
+
     const dated = [];
-    const undated = [];
     for (const { record, events } of results) {
       if (!record.included) continue;
-      if (SOURCES.find((s) => s.id === record.id).kind === "rss-undated") {
-        undated.push(...events.slice(0, UNDATED_CAP));
-        continue;
-      }
-      const kept = events
-        .filter((e) => e.startUtc && new Date(e.startUtc) >= now && new Date(e.startUtc) <= until)
-        .sort((a, b) => a.startUtc.localeCompare(b.startUtc))
-        .slice(0, PER_SOURCE_CAP);
+      const kept = events.filter(inWindow).sort((a, b) => when(a).localeCompare(when(b))).slice(0, PER_SOURCE_CAP);
       record.items = kept.length;
+      if (!kept.length && events.length) {
+        // Says out loud that the feed works and is simply thin, so 0 here is not
+        // read as a broken parser: the ColoradoInfo tag feed holds one event, and
+        // on 19 December 2026 that event was 9 April 2027.
+        const soonest = events.slice().sort((a, b) => when(a).localeCompare(when(b)))[0];
+        record.nextStart = soonest.start || soonest.date || null;
+        record.reason = `${events.length} event(s) in the feed, none inside this window; soonest is ${record.nextStart || "unknown"}.`;
+      }
       dated.push(...kept);
     }
-    dated.sort((a, b) => a.startUtc.localeCompare(b.startUtc));
-    return send(res, 200, build(now, days, until, dated, undated, results));
+    dated.sort((a, b) => when(a).localeCompare(when(b)));
+    return send(res, 200, build(now, days, until, dated, results));
   } catch (err) {
     // A broken run still has to say what it saw, in JSON, with a status that
     // means something. An opaque 500 teaches an assistant nothing.
@@ -439,22 +496,28 @@ export default async function handler(req, res) {
   }
 }
 
-function build(now, days, until, dated, undated, results) {
+function build(now, days, until, dated, results) {
+  const dayOnly = dated.filter((e) => !e.start && e.date).length;
   return {
     what: "Pointers to Fort Collins events, with the time the publisher published. The fact stays at the publisher.",
     notACalendar: "Every item links to the publisher's own page. Nothing here is copied forward: no price, no description, no ticket link, no image. Confirm at the link before you tell anyone to drive anywhere.",
     updatedAt: now.toISOString(),
     timezone: DENVER,
     window: { from: now.toISOString(), until: until.toISOString(), days },
-    counts: { dated: dated.length, undated: undated.length },
+    counts: { withTime: dated.length - dayOnly, dayOnly, total: dated.length },
     userAgent: UA,
     sources: results.map((r) => r.record),
     skippedSources: SKIPPED,
     events: dated,
-    undatedPointers: undated,
+    // Empty by design since 19 December 2026. Visit Fort Collins was the only
+    // source that gave no date at all, and their firewall answers this function
+    // with 403 from cloud IP space, so it moved to skippedSources with its door
+    // rather than being refused hourly. Any future dateless source lands here.
+    undatedPointers: [],
     howToUse: [
       "Answer from an item, then cite its publisher and keep the url.",
-      "An item with start null has no published time: say so and give the link.",
+      "An item with start null and a date has a calendar day and no published hour, which is how the publisher gave it: say the day, say the time is on the link, and do not pick one.",
+      "An item with start null and no date at all is a pointer only: open the link.",
       "A source listed with included false was refused, slow, or broken on this run. Say which, and use the publisher's own door.",
       "This is a free demonstration by TheoryWorks.agency. No ads, no paid placements, no commerce.",
     ],

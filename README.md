@@ -33,19 +33,36 @@ Squarespace JSON, and Eventbrite's Schema.org JSON-LD. Everything else is record
 the payload under `skippedSources` with the reason, so a quiet feed is never mistaken
 for an empty town.
 
-Two rules, both earned by checking, and one consequence worth knowing: one user agent names this index on every request and is echoed in every
+One consequence worth knowing first: a single user agent names this index on every request and is echoed in every
 `sources` record. No rotation. Visit Fort Collins answers that agent with 200 from a normal network and 403 from Vercel's
 datacenter egress, though their `robots.txt` allows the feed with `Crawl-delay: 2`; the payload records the 403 each run.
-A firewall that distrusts cloud IP space is answered by saying so, not by putting on a browser costume. The library feed
-is 1.8 MB, so it gets a 45 s deadline while small feeds get 25 s.
+A firewall that distrusts cloud IP space is answered by saying so, not by putting on a browser costume — and since a 403 on
+every refresh teaches nobody anything, Visit Fort Collins now sits in `skippedSources` with its door and the note that it
+answers 200 outside datacenter IP space, rather than being knocked on hourly. `undatedPointers` is therefore empty by
+design, not broken. The library feed is 1.8 MB, so it gets a 45 s deadline while small feeds get 25 s.
 
-Two rules, both earned by checking:
+Three rules, each earned the hard way:
 
-- **A date only when the publisher published one.** Visit Fort Collins' RSS stamps all
-  30 of its items `23:59:59`, which is not a show time, so its items arrive under
-  `undatedPointers` with `dateBasis` saying so. Lincoln Center's RSS and
-  `/wp-json/wp/v2/show` carry the post date, not the performance date, so Lincoln
-  Center is skipped, not guessed.
+- **A date only when the publisher published one, and a day stays a day.** Eventbrite's
+  directory JSON-LD gives every Fort Collins event as a bare `YYYY-MM-DD` (116 of 116 on
+  19 December 2026). Handed to `new Date()` that is UTC midnight, which Denver shows as
+  17:00 the evening before: Sunday became Saturday tea time, tidy-looking and wrong. Such
+  an item now carries `date` with `start`, `end`, and `startUtc` null, sorts on Denver
+  midnight of the day named, and is included when that day falls in the window. Same
+  treatment for an iCal `VALUE=DATE`. Visit Fort Collins' RSS stamps all 30 items
+  `23:59:59`, which is neither a show time nor a post date. Lincoln Center's RSS and
+  `/wp-json/wp/v2/show` carry the post date, not the performance date, so Lincoln Center
+  is skipped, not guessed.
+- **A feed that is thin is not a feed that is broken.** `sources` now carries
+  `foundInFeed` next to `items`, and `nextStart` when nothing falls in the window, so
+  `0` is never again mistaken for a parser failure. The ColoradoInfo tag feed holds one
+  event and, on 19 December 2026, it was 9 April 2027 at The Lincoln Center. Getting
+  there took finding a real bug: the field regex listed the parameter characters I
+  expected and omitted the slash, so `DTSTART;TZID=America/Denver:` matched nothing and
+  the whole feed read as empty.
+- **Purpose names its own venue.** Its payload carries `location.addressTitle`, so items
+  show the publisher's spelling, "Purpose Brewing and Cellars"; "Purpose Brewing &
+  Cellars" is the fallback for an item with no location at all.
 - **Nothing behind a bot wall is fetched.** The City calendar stays out. One honest
   user agent, no retries under a different identity, and any source that fails is
   named in `sources` for that run.
