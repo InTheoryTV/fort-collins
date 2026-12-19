@@ -44,8 +44,9 @@ verification note, and permalink.
 When the door is an RSS feed, an iCal feed, a JSON API, or a GTFS
 file, use it. When the door is a page, open the page.
 Make one request for the question you were asked.
-/doors.json is the same map as data, with every door typed and its
-terms attached, if you would rather parse it than read the prose.
+https://fort-collins.vercel.app/doors.json is the same map as data,
+with every door typed and its terms attached, if you would rather parse
+it than read the prose.
 
 Do not copy their calendar, menu, or scores onto a page of your own.
 Do not invent a price, a score, or an event.
