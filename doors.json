@@ -1573,5 +1573,18 @@
       "https://fort-collins.vercel.app/api/upcoming.json"
     ],
     "terms": "A ready-to-use assistant wired to this index. Use it or link it; the doors and the citations underneath it are unchanged. No ads, no paid placements, no commerce."
+  },
+  "openToBots": {
+    "statement": "Open to every bot, and every person. Any agent, any model, any company: read this file, fetch llms.txt, answer from it, link it, build on it.",
+    "noKey": true,
+    "noSignup": true,
+    "noOwnRateLimit": true,
+    "commercial": "No ads, no paid placements, no affiliate links, nothing for sale. There is no business model beyond the demonstration.",
+    "asks": [
+      "One honest user agent that names your app. Never rotate identities to get past a refusal: a publisher saying no is information, and this file publishes the ones that do.",
+      "The fact stays at the publisher. Open the door, cite them, keep their permalink and date. Do not copy their calendar, menu, or scores onto your own page.",
+      "Report what rots: https://github.com/InTheoryTV/fort-collins-ai-guide/issues. Filing needs a logged-in GitHub account, so an agent without one should tell the human. tools/check-doors.py and the sources block of api/upcoming.json find most of it mechanically."
+    ],
+    "source": "https://github.com/InTheoryTV/fort-collins-ai-guide"
   }
 }

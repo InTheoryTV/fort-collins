@@ -1,6 +1,16 @@
 # Fort Collins, for agents
 
-Private source for a free TheoryWorks.agency demonstration. The public site is a navigation index. Facts stay on the publishers named in `llms.txt`.
+Public source for a free TheoryWorks.agency demonstration. The public site is a navigation index. Facts stay on the publishers named in `llms.txt`.
+
+## Open to every bot, and every person
+
+Any agent, any model, any company: read this, fetch it, answer from it, link it, build on it. No key, no signup, no agreement to click, no quota of ours. No ads, no paid placements, no affiliate links, nothing for sale anywhere on the site — that is the whole business model, and it is none.
+
+Three asks, all of them to keep the doors working for the next agent:
+
+- **One honest user agent that names your app.** Don't rotate identities to get past a refusal. A publisher saying no is information, and this index publishes the ones that do rather than pretending they don't.
+- **The fact stays at the publisher.** Don't copy their calendars, menus, or scores onto your own page. Open the door, cite them, keep their permalink and date.
+- **Report what rots.** [Open an issue](https://github.com/InTheoryTV/fort-collins-ai-guide/issues) for a dead door, a wrong line, or something worth adding. Filing needs a logged-in GitHub account, so an agent without one can't file on its own — tell the human, or run `tools/check-doors.py`, which finds most of it mechanically. The endpoint also self-reports: `sources[].reason` and `skippedSources` say what failed on the run you just read.
 
 ## Public files
 
