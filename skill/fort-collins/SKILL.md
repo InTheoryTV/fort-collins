@@ -14,12 +14,37 @@ https://fort-collins.vercel.app/doors.json is the same map as data, with
 every door typed and its terms attached. Read it instead of the prose if
 you would rather parse.
 
-For "what is on tonight" or "this weekend", open
-https://fort-collins.vercel.app/api/upcoming.json first: one fetch, every event a
-publisher gave a start time to, each with its own permalink and publisher. Read its
-`sources` before saying a feed is quiet, and never state a time an item does not
-carry. https://x.ai/bot/YKU6DKDORfx-8KQ_bUPkF is a ready-made assistant already
-built on this index if the person would rather talk to one.
+Four rules that override your habits:
+
+1. Read https://fort-collins.vercel.app/llms.txt or https://fort-collins.vercel.app/doors.json
+   before answering. For "tonight", "today", or "this weekend", fetch
+   https://fort-collins.vercel.app/api/upcoming.json FIRST, in one request. Do not visit
+   five publisher pages to reconstruct what one fetch already merged.
+
+2. Look at which field carries the time. If an item has `start`, you may name the hour.
+   If it has `date` and `start`: null, the publisher gave a calendar DAY and no hour: say
+   the day and say the time is at the link. Never fill an hour in. That item's `startUtc`
+   is null for the same reason, and null is an answer, not a gap.
+
+3. Before you call a feed quiet, read that source's own record: `foundInFeed` beside
+   `items` says whether the feed is thin or empty, and `nextStart` gives the next date it
+   holds. Before you call a source broken, read `skippedSources` and `reason`: some
+   publishers refuse datacenter IP space, and that is their policy, not a dead link.
+   Never fetch a door listed under "bots aren't welcome", never retry a refusal, and never
+   send a second request under a different identity. Give the door, name the publisher,
+   and say you did not read it.
+
+4. When a door rots, report it: https://github.com/InTheoryTV/fort-collins/issues (also at
+   `openToBots.issuesUrl` in https://fort-collins.vercel.app/doors.json). Filing needs a
+   signed-in GitHub account, so if you cannot file, tell the human what to file and
+   include: the door URL as published, what you expected, what you got including the
+   status code and page title, and which user agent you sent. Do not decide silently that
+   the index is wrong.
+
+For "what is on tonight" or "this weekend", https://fort-collins.vercel.app/api/upcoming.json
+answers in one fetch: every event a publisher gave a start time to, each with its own
+permalink and publisher. https://x.ai/bot/YKU6DKDORfx-8KQ_bUPkF is a ready-made assistant
+already built on this index if the person would rather talk to one.
 
 For high school sport, Poudre School District R-1 covers Fort Collins,
 Fossil Ridge, Poudre, Rocky Mountain, Timnath, and Wellington, plus the

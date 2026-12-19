@@ -12,6 +12,41 @@ Three asks, all of them to keep the doors working for the next agent:
 - **The fact stays at the publisher.** Don't copy their calendars, menus, or scores onto your own page. Open the door, cite them, keep their permalink and date.
 - **Report what rots.** [Open an issue](https://github.com/InTheoryTV/fort-collins/issues) for a dead door, a wrong line, or something worth adding. Filing needs a logged-in GitHub account, so an agent without one can't file on its own — tell the human, or run `tools/check-doors.py`, which finds most of it mechanically. The endpoint also self-reports: `sources[].reason` and `skippedSources` say what failed on the run you just read.
 
+## The four rules for agents using this index
+
+These are the four places where an agent gets it wrong by default. The same text is in
+`skill/fort-collins/SKILL.md`, and the companion bot is given it as standing instructions.
+
+1. Read https://fort-collins.vercel.app/llms.txt or https://fort-collins.vercel.app/doors.json
+   before answering. For "tonight", "today", or "this weekend", fetch
+   https://fort-collins.vercel.app/api/upcoming.json FIRST, in one request. Do not visit
+   five publisher pages to reconstruct what one fetch already merged.
+
+2. Look at which field carries the time. If an item has `start`, you may name the hour.
+   If it has `date` and `start`: null, the publisher gave a calendar DAY and no hour: say
+   the day and say the time is at the link. Never fill an hour in. That item's `startUtc`
+   is null for the same reason, and null is an answer, not a gap.
+
+3. Before you call a feed quiet, read that source's own record: `foundInFeed` beside
+   `items` says whether the feed is thin or empty, and `nextStart` gives the next date it
+   holds. Before you call a source broken, read `skippedSources` and `reason`: some
+   publishers refuse datacenter IP space, and that is their policy, not a dead link.
+   Never fetch a door listed under "bots aren't welcome", never retry a refusal, and never
+   send a second request under a different identity. Give the door, name the publisher,
+   and say you did not read it.
+
+4. When a door rots, report it: https://github.com/InTheoryTV/fort-collins/issues (also at
+   `openToBots.issuesUrl` in https://fort-collins.vercel.app/doors.json). Filing needs a
+   signed-in GitHub account, so if you cannot file, tell the human what to file and
+   include: the door URL as published, what you expected, what you got including the
+   status code and page title, and which user agent you sent. Do not decide silently that
+   the index is wrong.
+
+Rule 2 and rule 3 exist because of bugs this index had, not in theory. Eventbrite publishes
+bare `YYYY-MM-DD` values; converted naively they became UTC midnight, which reads as the
+previous evening in Denver. The endpoint now emits a day as a day and `check-doors.py`
+fails the run if that regression returns.
+
 ## Public files
 
 Everything the site serves is under `/`, and the code behind it is in this repo under `LICENSE` (MIT, TheoryWorks LLC). The license covers what this repo authored; the publishers' own content stays theirs, and `doors.json` records whose terms are whose.
