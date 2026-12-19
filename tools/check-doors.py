@@ -287,7 +287,9 @@ def compare_live():
     origin = "https://fort-collins.vercel.app"
     for name in ("index.md", "llms.txt", "index.html", "doors.json", "sitemap.xml"):
         local = (ROOT / name).read_text(encoding="utf-8")
-        result = fetch(f"{origin}/{name}")
+        # Compare whole files. A head-sized read of a 300 KB doors.json is not a
+        # copy of it, and parsing the cut produced a JSON error, not a drift report.
+        result = fetch(f"{origin}/{name}", cap=8_000_000)
         if result["status"] != 200:
             problems.append(f"{name}: deployed copy returned {result['status']}")
             continue
@@ -311,7 +313,7 @@ def check_endpoint():
 
     problems = []
     url = f"{SELF_ORIGIN}/api/upcoming.json"
-    result = fetch(url)
+    result = fetch(url, cap=2_000_000)
     if result["status"] != 200:
         return [f"api/upcoming.json: HTTP {result['status']}"]
     try:
