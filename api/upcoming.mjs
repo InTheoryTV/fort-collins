@@ -373,32 +373,62 @@ async function collect(source) {
   }
 }
 
-export default async function handler(req) {
-  const url = new URL(req.url);
-  const days = Math.min(Math.max(parseInt(url.searchParams.get("days") || WINDOW_DAYS_DEFAULT, 10) || WINDOW_DAYS_DEFAULT, 1), WINDOW_DAYS_MAX);
+// A Vercel Node function gets (req, res) where req.url is only a path, and it
+// answers through res. Edge gets a Request and returns a Response. This is the
+// Node shape; the base only exists so a path and an absolute URL both parse.
+const BASE = "https://fort-collins.vercel.app";
+const HEADERS = {
+  "Content-Type": "application/json; charset=utf-8",
+  "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+  "X-Robots-Tag": "noindex",
+  "Access-Control-Allow-Origin": "*",
+};
+
+export default async function handler(req, res) {
   const now = new Date();
-  const until = new Date(now.getTime() + days * 864e5);
+  let results = [];
+  let days = WINDOW_DAYS_DEFAULT;
+  try {
+    const url = new URL(req && req.url ? req.url : "/api/upcoming", BASE);
+    days = Math.min(Math.max(parseInt(url.searchParams.get("days") || WINDOW_DAYS_DEFAULT, 10) || WINDOW_DAYS_DEFAULT, 1), WINDOW_DAYS_MAX);
+    const until = new Date(now.getTime() + days * 864e5);
+    results = await Promise.all(SOURCES.map(collect));
 
-  const results = await Promise.all(SOURCES.map(collect));
-
-  const dated = [];
-  const undated = [];
-  for (const { record, events } of results) {
-    if (!record.included) continue;
-    if (SOURCES.find((s) => s.id === record.id).kind === "rss-undated") {
-      undated.push(...events.slice(0, UNDATED_CAP));
-      continue;
+    const dated = [];
+    const undated = [];
+    for (const { record, events } of results) {
+      if (!record.included) continue;
+      if (SOURCES.find((s) => s.id === record.id).kind === "rss-undated") {
+        undated.push(...events.slice(0, UNDATED_CAP));
+        continue;
+      }
+      const kept = events
+        .filter((e) => e.startUtc && new Date(e.startUtc) >= now && new Date(e.startUtc) <= until)
+        .sort((a, b) => a.startUtc.localeCompare(b.startUtc))
+        .slice(0, PER_SOURCE_CAP);
+      record.items = kept.length;
+      dated.push(...kept);
     }
-    const kept = events
-      .filter((e) => e.startUtc && new Date(e.startUtc) >= now && new Date(e.startUtc) <= until)
-      .sort((a, b) => a.startUtc.localeCompare(b.startUtc))
-      .slice(0, PER_SOURCE_CAP);
-    record.items = kept.length;
-    dated.push(...kept);
+    dated.sort((a, b) => a.startUtc.localeCompare(b.startUtc));
+    return send(res, 200, build(now, days, until, dated, undated, results));
+  } catch (err) {
+    // A broken run still has to say what it saw, in JSON, with a status that
+    // means something. An opaque 500 teaches an assistant nothing.
+    return send(res, 500, {
+      error: `${err && err.name ? err.name : "error"}: ${err && err.message ? err.message : "unknown"}`,
+      updatedAt: now.toISOString(),
+      timezone: DENVER,
+      hint: "This run failed. Use the publishers' own doors in https://fort-collins.vercel.app/doors.json.",
+      sources: results.map((r) => r.record),
+      events: [],
+      undatedPointers: [],
+      skippedSources: SKIPPED,
+    });
   }
-  dated.sort((a, b) => a.startUtc.localeCompare(b.startUtc));
+}
 
-  const payload = {
+function build(now, days, until, dated, undated, results) {
+  return {
     what: "Pointers to Fort Collins events, with the time the publisher published. The fact stays at the publisher.",
     notACalendar: "Every item links to the publisher's own page. Nothing here is copied forward: no price, no description, no ticket link, no image. Confirm at the link before you tell anyone to drive anywhere.",
     updatedAt: now.toISOString(),
@@ -419,16 +449,20 @@ export default async function handler(req) {
     builtFrom: "https://fort-collins.vercel.app/doors.json",
     companionBot: "https://x.ai/bot/YKU6DKDORfx-8KQ_bUPkF",
   };
+}
 
-  return new Response(JSON.stringify(payload, null, 2), {
-    status: 200,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
-      "X-Robots-Tag": "noindex",
-      "Access-Control-Allow-Origin": "*",
-    },
-  });
+function send(res, status, payload) {
+  const body = JSON.stringify(payload, null, 2);
+  if (res && typeof res.status === "function" && typeof res.json === "function") {
+    // Vercel's Node function helpers.
+    for (const [k, v] of Object.entries(HEADERS)) res.setHeader(k, v);
+    return res.status(status).json(payload);
+  }
+  if (res && typeof res.writeHead === "function") {
+    res.writeHead(status, HEADERS);
+    return res.end(body);
+  }
+  return new Response(body, { status, headers: HEADERS });
 }
 
 // Exposed so the pure parts can be checked without a deploy.
