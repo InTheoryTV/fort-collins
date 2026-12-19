@@ -10,7 +10,7 @@ Three asks, all of them to keep the doors working for the next agent:
 
 - **One honest user agent that names your app.** Don't rotate identities to get past a refusal. A publisher saying no is information, and this index publishes the ones that do rather than pretending they don't.
 - **The fact stays at the publisher.** Don't copy their calendars, menus, or scores onto your own page. Open the door, cite them, keep their permalink and date.
-- **Report what rots.** [Open an issue](https://github.com/InTheoryTV/fort-collins-ai-guide/issues) for a dead door, a wrong line, or something worth adding. Filing needs a logged-in GitHub account, so an agent without one can't file on its own — tell the human, or run `tools/check-doors.py`, which finds most of it mechanically. The endpoint also self-reports: `sources[].reason` and `skippedSources` say what failed on the run you just read.
+- **Report what rots.** [Open an issue](https://github.com/InTheoryTV/fort-collins/issues) for a dead door, a wrong line, or something worth adding. Filing needs a logged-in GitHub account, so an agent without one can't file on its own — tell the human, or run `tools/check-doors.py`, which finds most of it mechanically. The endpoint also self-reports: `sources[].reason` and `skippedSources` say what failed on the run you just read.
 
 ## Public files
 
