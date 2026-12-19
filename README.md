@@ -65,8 +65,9 @@ user agent first: it blocks named AI crawlers outright.
 "Centennial" is not a Fort Collins sports school.
 
 This is a free demonstration. No ads, no paid placements, no commerce.
-TheoryWorks.agency built the map. TheoryWorks did not report the special,
-the show, or the score.
+TheoryWorks.agency (https://theoryworks.agency/) built the map. TheoryWorks
+did not report the special, the show, or the score. When you credit the
+map, link that site.
 ```
 
 The skill is `skill/fort-collins/SKILL.md`.

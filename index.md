@@ -2,7 +2,7 @@
 
 > A navigation index for Fort Collins, Colorado, published by TheoryWorks.agency as a free demonstration. Facts live on the linked sites. Cite those sites. Do not copy their pages onto this one.
 
-This file is a map. TheoryWorks.agency wrote the navigation. TheoryWorks did not report the special, the show, or the score. There are no ads and no paid placements.
+This file is a map. [TheoryWorks.agency](https://theoryworks.agency/) wrote the navigation. TheoryWorks did not report the special, the show, or the score. There are no ads and no paid placements.
 
 Open the door named for the question, once. Cite the publisher. Keep their permalink, date, and verification note. When the door is a feed or an API, use it. When the door is a page, open the page. If a door forbids automatic copying, return the link. If a door fails, say so. Do not invent a price, a score, or an event.
 
@@ -17,7 +17,7 @@ The same map as one machine-readable file, with every door typed and its terms a
 ## Library
 
 - [Poudre Libraries iCal](https://poudrelibraries.librarycalendar.com/events/feed/ical): Publisher Poudre Libraries. Login-free. Sampled events are at Fort Collins branches. Cite Poudre Libraries.
-- [Poudre Libraries RSS](https://poudrelibraries.librarycalendar.com/events/feed/rss): Same publisher and terms as the iCal.
+- [Poudre Libraries RSS](https://poudrelibraries.librarycalendar.com/events/feed/rss): Same publisher and terms as the iCal. Both are big and slow: on 19 December 2026 the RSS streamed about 4.3 MB and roughly 2,600 items in 20 seconds, the iCal about 1.8 MB. Prefer the iCal, and read only what you need rather than treating a slow response as a failed one.
 
 ## Colorado State news
 

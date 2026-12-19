@@ -126,7 +126,7 @@ def candidate_urls():
     return urls
 
 
-def fetch(url, timeout=25):
+def fetch(url, timeout=45):
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     if url in POST_ONLY:
         req.method = "POST"
@@ -136,7 +136,10 @@ def fetch(url, timeout=25):
         req.add_header("Range", "bytes=0-2047")
     try:
         with urllib.request.urlopen(req, timeout=timeout, context=CTX) as resp:
-            body = resp.read(200_000)
+            # Read a head, not the whole body. The Poudre Libraries RSS is
+            # over 4 MB and takes about 20 s to stream, which is a slow door,
+            # not a dead one.
+            body = resp.read(65_536)
             return {
                 "status": resp.status,
                 "ctype": (resp.headers.get("Content-Type") or "").lower(),
