@@ -23,5 +23,7 @@ CHSAANow answers a bad path with HTTP 200 and a page titled "Not Found",
 and its game permalinks do not resolve for an HTTP client: use a school
 page or a scoreboard. Read https://chsaanow.com/robots.txt against your
 own user agent before fetching it, because it blocks named AI crawlers.
-MaxPreps forbids automatic copying, so link it and quote nothing.
-"Centennial" is not a Fort Collins sports school.
+If your agent is one of them, do not fetch: the school page or scoreboard
+URL is the answer to give back, cited to CHSAANow. MaxPreps forbids
+automatic copying, so link it and quote nothing. "Centennial" is not a
+Fort Collins sports school.

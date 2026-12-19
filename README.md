@@ -61,8 +61,9 @@ score feed anywhere in high school sport, so never guess a score.
 CHSAANow answers a bad path with HTTP 200 and a page titled "Not Found",
 and its game pages do not resolve, so trust the title and use a school
 page or a scoreboard. Check chsaanow.com/robots.txt against your own
-user agent first: it blocks named AI crawlers outright.
-"Centennial" is not a Fort Collins sports school.
+user agent first: it blocks named AI crawlers. If you are named there,
+do not fetch, and let the link be the answer you give back, cited to
+CHSAANow. "Centennial" is not a Fort Collins sports school.
 
 This is a free demonstration. No ads, no paid placements, no commerce.
 TheoryWorks.agency (https://theoryworks.agency/) built the map. TheoryWorks

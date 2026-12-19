@@ -22,6 +22,29 @@
     "link-only": "The publisher's terms forbid automatic copying. Give the person the link.",
     "blocked-for-automated": "An automated request is refused by the publisher. A person's browser opens it. Do not try to pass the block."
   },
+  "robotsPolicies": {
+    "note": "Read from each publisher robots file on 19 December 2026. An agent whose user agent is named here must not fetch that host. For a blocked agent the link is the answer, not a degraded one: name the door, cite the publisher, and the person who asked still gets where to look.",
+    "chsaanow.com": {
+      "robots": "https://chsaanow.com/robots.txt",
+      "blockedUserAgentCount": 34,
+      "blockedUserAgents": ["meta-externalagent", "GPTBot", "ChatGPT-User", "OAI-SearchBot", "ClaudeBot", "anthropic-ai", "Claude-Web", "Google-Extended", "Applebot-Extended", "Bytespider", "CCBot", "Amazonbot", "PerplexityBot", "cohere-ai", "AionBot", "Diffbot", "omgili", "ImagesiftBot", "ShapBot", "ExaSearchBot", "QlyzeBot", "HaloBot", "AIWebIndex", "LinkupBot", "SemrushBot", "MJ12bot", "DotBot", "AhrefsBot", "DataForSeoBot", "Keenable", "Reflectionbot", "Sogou web spider", "Baiduspider", "PetalBot"],
+      "alsoDisallowForEveryone": ["/preview/", "/programs/", "/history/champions/individual/totals/repeat/", "/*scoreboard?*day="]
+    },
+    "goldenhournoco.com": {
+      "robots": "https://goldenhournoco.com/robots.txt",
+      "blockedUserAgentCount": 32,
+      "blockedUserAgents": ["Amazonbot", "Applebot-Extended", "Bytespider", "CCBot", "ClaudeBot", "Diffbot", "Google-Extended", "GPTBot", "omgili", "anthropic-ai", "Claude-Web", "cohere-ai", "MistralAI-Training", "meta-externalagent", "GoogleOther", "Baiduspider", "PetalBot", "AwarioRssBot", "Google-CloudVertexBot", "QualifiedBot", "Cotoyogi", "ICC-Crawler", "atlassian-bot", "FishBot", "BorderxBot", "NavuBot", "SemrushBot-SWA", "WARDBot", "magpie-crawler", "KimiBot", "CitibotSiteCrawler", "Meta-ExternalAgent"],
+      "contentSignal": "search=yes,ai-train=no,use=reference",
+      "alsoDisallowForEveryone": ["/thanks.html"]
+    },
+    "www.maxpreps.com": {
+      "robots": "https://www.maxpreps.com/robots.txt",
+      "blockedUserAgentCount": 0,
+      "blockedUserAgents": [],
+      "disallowForEveryone": ["/school/", "/team/", "/contest/", "/association/", "/local/"],
+      "note": "No AI crawler is named in this file, but MaxPreps terms allow personal non-commercial use only and forbid robots, spiders, scrapers, and automatic copying, so treat every MaxPreps page as link-only whatever the robots file permits. The local/team/schedule.aspx links CHSAANow prints fall under the /local/ disallow."
+    }
+  },
   "topics": [
     {
       "id": "town-events",
@@ -405,7 +428,7 @@
         }
       ],
       "gaps": [
-        "No score feed of any kind was found for CHSAA, CHSAANow, MaxPreps, or Poudre School District. CHSAANow blocks named AI crawlers outright, so an agent with one of those user agents must return links only.",
+        "No score feed of any kind was found for CHSAA, CHSAANow, MaxPreps, or Poudre School District. CHSAANow blocks 34 named user agents (see robotsPolicies), and for one of those agents returning the link is the complete answer, not a fallback: cite the school page or the scoreboard and the asker still knows where to look.",
         "CHSAANow answers an unknown path with HTTP 200 and a page titled Not Found. Check the title, not the status.",
         "CHSAANow game pages do not resolve for an HTTP client. On 19 December 2026 every game URL tried, taken from CHSAANow's own sitemap and its own sport pages, returned 200 with a Not Found title. Do not use a game permalink. Use a school page or a scoreboard.",
         "schools.chsaa.org redirects to a sign-in page. It is not a public door.",
