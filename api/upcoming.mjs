@@ -377,6 +377,12 @@ async function collect(source) {
 // answers through res. Edge gets a Request and returns a Response. This is the
 // Node shape; the base only exists so a path and an absolute URL both parse.
 const BASE = "https://fort-collins.vercel.app";
+// Vercel consumes s-maxage and stale-while-revalidate off this header and strips
+// them before the client sees the response, which is documented behaviour, not a
+// miss: the CDN caches anyway. Proof is the x-vercel-cache header going MISS then
+// HIT, which tools/check-doors.py --live checks. An agent reading this payload
+// should judge freshness by updatedAt, not by a header it cannot see.
+// If a second CDN ever sits in front, add CDN-Cache-Control with the same values.
 const HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",

@@ -335,6 +335,26 @@ def check_endpoint():
     ok_sources = [s["id"] for s in payload.get("sources", []) if s.get("included")]
     if len(ok_sources) < 3:
         problems.append(f"api/upcoming.json: only {len(ok_sources)} sources answered: {ok_sources}")
+    # The whole point of the cache is that a busy day does not turn into a
+    # hundred requests to five publishers. Vercel strips s-maxage from the header
+    # the client sees, so the only honest proof is the cache header itself.
+    second = fetch(url)
+    cache_state = None
+    try:
+        # fetch() returns a body, not headers, so read the cache header directly.
+        with urllib.request.urlopen(
+            urllib.request.Request(url, headers={"User-Agent": USER_AGENT}), timeout=60, context=CTX
+        ) as resp:
+            cache_state = resp.headers.get("x-vercel-cache")
+    except Exception as exc:
+        problems.append(f"api/upcoming.json: could not read the cache header ({exc})")
+    if cache_state and cache_state.upper() not in ("HIT", "STALE"):
+        problems.append(
+            f"api/upcoming.json: second request was {cache_state}, so the edge cache is not holding."
+            " Publishers would be hit on every question."
+        )
+    if payload.get("userAgent") and "fort-collins-agent-index" not in payload["userAgent"]:
+        problems.append("api/upcoming.json: the published user agent is no longer the honest one this index names itself by")
     return problems
 
 

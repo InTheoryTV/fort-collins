@@ -44,6 +44,13 @@ Two rules, both earned by checking:
   user agent, no retries under a different identity, and any source that fails is
   named in `sources` for that run.
 
+Caching, checked rather than assumed: Vercel consumes `s-maxage` and
+`stale-while-revalidate` off `Cache-Control` and strips them from what the client
+sees, which is documented behaviour. The CDN caches anyway, so `--live` proves it by
+requesting twice and requiring `x-vercel-cache` to come back `HIT` or `STALE` — if it
+stays `MISS`, the endpoint is hammering five publishers on every question and the run
+fails. Freshness for an agent is `updatedAt` in the payload, not a header.
+
 The `admin.csurams.com` links inside the Rams feed are scrubbed: an item whose URL is
 not the publisher's public site gets the publisher's door. `tools/check-doors.py
 --live` asserts the endpoint answers, has dated items, has three or more sources, and
