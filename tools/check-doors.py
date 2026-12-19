@@ -45,8 +45,10 @@ SOURCES = [
 ]
 
 # A backtick stays out of the match: these files wrap URLs in `code` spans,
-# and a trailing backtick once turned a live door into a 404.
-URL_RE = re.compile(r'(https?://[^\s)"\'<>\\`]+)(.)')
+# and a trailing backtick once turned a live door into a 404. The next
+# character is read from the source by offset, not captured, because a
+# captured character backtracks one char off any URL that ends a line.
+URL_RE = re.compile(r'https?://[^\s)"\'<>\\`]+')
 
 # Templates, not doors: /venue/{venueId}, /venue/<slug>/, /points/{lat},{lon}
 TEMPLATE_CHARS = ("<", ">", "{", "}", "$(", "[")
@@ -106,13 +108,16 @@ def candidate_urls():
         if not path.exists():
             print(f"missing source file: {name}", file=sys.stderr)
             continue
-        for url, trailing in URL_RE.findall(path.read_text(encoding="utf-8")):
-            # A URL cut off by an opening < or an HTML entity was a template
-            # in the prose, not a door. "&lt;" survives because the regex stops
-            # at ";" only after "&lt" is already in the match.
-            if trailing == "<" or url.rstrip(".,;:!?'\"").endswith("&lt"):
+        text = path.read_text(encoding="utf-8")
+        for match in URL_RE.finditer(text):
+            # A URL the prose cut off at an opening < was a template, not a
+            # door. Same for the HTML entities an HTML page has to use.
+            after = text[match.end() : match.end() + 1]
+            if after == "<":
                 continue
-            url = url.rstrip(".,;:!?'\"")
+            url = match.group(0).rstrip(".,;:!?'\"")
+            if "&lt;" in url or "&gt;" in url:
+                continue
             if url.startswith(NOT_LINKS):
                 continue
             if any(c in url for c in TEMPLATE_CHARS) or "&lt;" in url or "&gt;" in url:
