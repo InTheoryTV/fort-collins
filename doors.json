@@ -1,0 +1,618 @@
+{
+  "name": "Fort Collins, for agents",
+  "kind": "navigation index",
+  "publisher": "TheoryWorks.agency",
+  "origin": "https://fort-collins.vercel.app",
+  "summary": "A navigation index for Fort Collins, Colorado, published by TheoryWorks.agency as a free demonstration. Facts live on the linked sites. Cite those sites. Do not copy their pages onto this one.",
+  "scope": "Fort Collins, Colorado and the publishers that serve it. No ads, no paid placements, no commerce. TheoryWorks wrote the navigation and did not report the special, the show, or the score.",
+  "checked": "2026-12-19",
+  "rules": [
+    "Open one door for the question you were asked. Do not bulk crawl a publisher that only publishes pages.",
+    "When the door is a feed or an API, use it. When the door is a page, open the page.",
+    "Keep the publisher's permalink, date, and verification note. Cite the publisher.",
+    "Do not rehost a calendar, menu, score, or dataset. A quote of a few words with a link is fine.",
+    "Where automatedRead is link-only or blocked, return the link to the person and stop.",
+    "If a door fails, say so and stop. Do not invent a price, a score, or an event.",
+    "A third-party gateway that re-serves a publisher's data is not that publisher's door."
+  ],
+  "readAutomatedLegend": {
+    "use": "A machine-readable door the publisher exposes on purpose. Read it.",
+    "read-after-robots": "Public HTML. Check the publisher's robots.txt and your own user agent first.",
+    "link-only": "The publisher's terms forbid automatic copying. Give the person the link.",
+    "blocked-for-automated": "An automated request is refused by the publisher. A person's browser opens it. Do not try to pass the block."
+  },
+  "topics": [
+    {
+      "id": "town-events",
+      "question": "What is happening in town?",
+      "doors": [
+        {
+          "publisher": "Visit Fort Collins",
+          "name": "Events Calendar RSS",
+          "kind": "rss",
+          "url": "https://www.visitftcollins.com/event/rss/",
+          "automatedRead": "use",
+          "terms": "Login-free RSS 2.0 for public events within or near the city limits. No license and no rate limit printed on the feed.",
+          "cite": "Visit Fort Collins, and keep the event permalink."
+        }
+      ]
+    },
+    {
+      "id": "library",
+      "question": "What is on at the library?",
+      "doors": [
+        {
+          "publisher": "Poudre Libraries",
+          "name": "Events iCal",
+          "kind": "ical",
+          "url": "https://poudrelibraries.librarycalendar.com/events/feed/ical",
+          "automatedRead": "use",
+          "terms": "Login-free. Sampled events are at Fort Collins branches.",
+          "cite": "Poudre Libraries."
+        },
+        {
+          "publisher": "Poudre Libraries",
+          "name": "Events RSS",
+          "kind": "rss",
+          "url": "https://poudrelibraries.librarycalendar.com/events/feed/rss",
+          "automatedRead": "use",
+          "terms": "Same publisher and terms as the iCal.",
+          "cite": "Poudre Libraries."
+        }
+      ]
+    },
+    {
+      "id": "csu",
+      "question": "What is Colorado State announcing?",
+      "doors": [
+        {
+          "publisher": "Colorado State University SOURCE",
+          "name": "SOURCE RSS",
+          "kind": "rss",
+          "url": "https://source.colostate.edu/feed/",
+          "automatedRead": "use",
+          "terms": "Public WordPress RSS 2.0. University news.",
+          "cite": "SOURCE."
+        }
+      ],
+      "gaps": [
+        "No CSU campus events feed was confirmed. calendar.colostate.edu/api/2/events returns 404, and /events/feed/ is a WordPress comments feed with zero items, not a calendar. Do not treat either as a CSU events door."
+      ]
+    },
+    {
+      "id": "city-events",
+      "question": "What is the City hosting?",
+      "doors": [
+        {
+          "publisher": "City of Fort Collins",
+          "name": "Event calendar",
+          "kind": "html",
+          "url": "https://www.fortcollins.gov/Events/Event-Calendar",
+          "automatedRead": "blocked-for-automated",
+          "terms": "City-organized events only: Council and boards and commissions, arts and culture, recreation, natural areas. Other community events go to Visit Fort Collins, volunteering to the Engage calendar. No events RSS was found on this host. Every fortcollins.gov page refuses an automated request with Akamai 403 Access Denied.",
+          "cite": "City of Fort Collins, and keep the event URL."
+        },
+        {
+          "publisher": "City of Fort Collins",
+          "name": "Site home, to re-resolve a City page",
+          "kind": "html",
+          "url": "https://www.fortcollins.gov/",
+          "automatedRead": "blocked-for-automated",
+          "terms": "The City moved its site and fcgov.com addresses now 301 to fortcollins.gov, so resolve a City page from here rather than from a remembered path. The path this index carried until 19 December 2026, /Event-Folder/Event-Calendar, is the pre-move one.",
+          "cite": "City of Fort Collins."
+        }
+      ],
+      "gaps": [
+        "A person's browser is the client for every City page. The pages named here were confirmed alive on 19 December 2026 from the publisher's own indexed copies. Do not try to pass the Akamai block."
+      ]
+    },
+    {
+      "id": "specials",
+      "question": "Where is happy hour, and what is a venue's standing special?",
+      "doors": [
+        {
+          "publisher": "Golden Hour",
+          "name": "Fort Collins directory",
+          "kind": "html",
+          "url": "https://goldenhournoco.com/fort-collins/",
+          "automatedRead": "read-after-robots",
+          "terms": "Public directory of Fort Collins venues inside a Northern Colorado set. No API and no MCP found. robots.txt sends Content-Signal: search=yes, ai-train=no, use=reference, and disallows GPTBot, ClaudeBot, CCBot, and Google-Extended. For User-agent: * only /thanks.html is disallowed, and there is no crawl-delay.",
+          "cite": "Golden Hour. Keep their verification date. Quote a short excerpt."
+        },
+        {
+          "publisher": "Golden Hour",
+          "name": "Venue page pattern",
+          "kind": "template",
+          "url": "https://goldenhournoco.com/venue/<slug>/",
+          "automatedRead": "read-after-robots",
+          "terms": "Venue pages print hours, the happy-hour window, prices, a verification date, and a note that specials change. When the page links the restaurant's own site, open that before stating a price and cite the venue too.",
+          "cite": "Golden Hour and the venue."
+        },
+        {
+          "publisher": "Golden Hour",
+          "name": "Sitemap",
+          "kind": "xml-sitemap",
+          "url": "https://goldenhournoco.com/sitemap.xml",
+          "automatedRead": "read-after-robots",
+          "terms": "Discovery only. Do not copy the directory onto this site.",
+          "cite": "Golden Hour."
+        },
+        {
+          "publisher": "Downtown Fort Collins",
+          "name": "Great Plates page",
+          "kind": "html",
+          "url": "https://downtownfortcollins.com/dine/great-plates",
+          "automatedRead": "read-after-robots",
+          "terms": "The 2026 promotion ran 1 to 14 March 2026 and the 13 April 2026 note treats it as finished. This is not a standing feed.",
+          "cite": "Downtown Fort Collins. Do not list Great Plates 2026 as a current deal."
+        }
+      ]
+    },
+    {
+      "id": "rams",
+      "question": "What is the Colorado State Rams score or schedule?",
+      "doors": [
+        {
+          "publisher": "Colorado State Athletics",
+          "name": "Athletics calendar iCal",
+          "kind": "ical",
+          "url": "https://csurams.com/calendar.ashx/calendar.ics",
+          "automatedRead": "use",
+          "terms": "Login-free SIDEARM calendar. Descriptions include final scores. X-PUBLISHED-TTL is PT120M.",
+          "cite": "Colorado State Athletics."
+        },
+        {
+          "publisher": "Colorado State Athletics",
+          "name": "Football only",
+          "kind": "ical",
+          "url": "https://csurams.com/calendar.ashx/calendar.ics?sport_id=1",
+          "automatedRead": "use",
+          "terms": "Same calendar, filtered to football.",
+          "cite": "Colorado State Athletics."
+        },
+        {
+          "publisher": "Colorado State Athletics",
+          "name": "Story feed index",
+          "kind": "html",
+          "url": "https://csurams.com/rss_feeds",
+          "automatedRead": "use",
+          "terms": "Headlines and links back to stories, not a score feed. Football is https://csurams.com/rss?path=football, men's basketball is https://csurams.com/rss?path=mbball.",
+          "cite": "Colorado State Athletics."
+        }
+      ],
+      "gaps": [
+        "Do not use NCAA.com as a score source. Its terms treat statistics and updated scores as NCAA content and restrict reproducing them."
+      ]
+    },
+    {
+      "id": "high-school",
+      "question": "What is a Fort Collins high school score or schedule?",
+      "schools": {
+        "district": "Poudre School District R-1",
+        "association": "CHSAA",
+        "comprehensive": [
+          "Fort Collins High School",
+          "Fossil Ridge High School",
+          "Poudre High School",
+          "Rocky Mountain High School",
+          "Timnath High School",
+          "Wellington High School"
+        ],
+        "charters": ["Liberty Common School", "Poudre Community Academy"],
+        "notASportsSchool": ["Centennial High School (Fort Collins) is a PSD alternative campus with no CHSAA member page and no MaxPreps page."],
+        "note": "Timnath and Wellington are the district's campuses in neighbouring towns of the same name."
+      },
+      "doors": [
+        {
+          "publisher": "CHSAANow",
+          "name": "Member school page, Fort Collins",
+          "kind": "html",
+          "url": "https://chsaanow.com/schools/fort-collins",
+          "automatedRead": "read-after-robots",
+          "terms": "Public HTML, no login. Lists the school's sports and links each sport to a MaxPreps schedule.",
+          "cite": "CHSAANow."
+        },
+        {
+          "publisher": "CHSAANow",
+          "name": "Member school page, Poudre",
+          "kind": "html",
+          "url": "https://chsaanow.com/schools/poudre",
+          "automatedRead": "read-after-robots",
+          "terms": "As above.",
+          "cite": "CHSAANow."
+        },
+        {
+          "publisher": "CHSAANow",
+          "name": "Member school page, Fossil Ridge",
+          "kind": "html",
+          "url": "https://chsaanow.com/schools/fossil-ridge",
+          "automatedRead": "read-after-robots",
+          "terms": "As above.",
+          "cite": "CHSAANow."
+        },
+        {
+          "publisher": "CHSAANow",
+          "name": "Member school page, Rocky Mountain",
+          "kind": "html",
+          "url": "https://chsaanow.com/schools/rocky-mountain",
+          "automatedRead": "read-after-robots",
+          "terms": "As above. This slug is the Fort Collins school. /schools/colorado-rocky-mountain is Carbondale.",
+          "cite": "CHSAANow."
+        },
+        {
+          "publisher": "CHSAANow",
+          "name": "Member school page, Poudre Community Academy",
+          "kind": "html",
+          "url": "https://chsaanow.com/schools/poudre-community-academy",
+          "automatedRead": "read-after-robots",
+          "terms": "As above.",
+          "cite": "CHSAANow."
+        },
+        {
+          "publisher": "CHSAANow",
+          "name": "Member school page, Liberty Common",
+          "kind": "html",
+          "url": "https://chsaanow.com/schools/liberty-common",
+          "automatedRead": "read-after-robots",
+          "terms": "As above.",
+          "cite": "CHSAANow."
+        },
+        {
+          "publisher": "CHSAANow",
+          "name": "Member school directory",
+          "kind": "html",
+          "url": "https://chsaanow.com/schools",
+          "automatedRead": "read-after-robots",
+          "terms": "Statewide list of member schools. Use it to resolve a school rather than guessing a slug.",
+          "cite": "CHSAANow."
+        },
+        {
+          "publisher": "CHSAANow",
+          "name": "Scoreboard",
+          "kind": "html",
+          "url": "https://chsaanow.com/sports/football/scoreboard",
+          "automatedRead": "read-after-robots",
+          "terms": "Same shape for other sports. A dated scoreboard (/*scoreboard?*day=) is disallowed to every crawler, so use the undated page or a game page.",
+          "cite": "CHSAANow."
+        },
+        {
+          "publisher": "CHSAANow",
+          "name": "Boys basketball scoreboard",
+          "kind": "html",
+          "url": "https://chsaanow.com/sports/boys-basketball/scoreboard",
+          "automatedRead": "read-after-robots",
+          "terms": "The sport in season in December. Girls basketball is the same shape.",
+          "cite": "CHSAANow."
+        },
+        {
+          "publisher": "CHSAANow",
+          "name": "Girls basketball scoreboard",
+          "kind": "html",
+          "url": "https://chsaanow.com/sports/girls-basketball/scoreboard",
+          "automatedRead": "read-after-robots",
+          "terms": "Same shape as the boys scoreboard.",
+          "cite": "CHSAANow."
+        },
+        {
+          "publisher": "CHSAANow",
+          "name": "Sports index",
+          "kind": "html",
+          "url": "https://chsaanow.com/sports",
+          "automatedRead": "read-after-robots",
+          "terms": "Every sport slug the publisher uses, so a sport page can be resolved rather than guessed. Basketball is split into boys-basketball and girls-basketball.",
+          "cite": "CHSAANow."
+        },
+        {
+          "publisher": "MaxPreps",
+          "name": "Fort Collins Lambkins",
+          "kind": "html",
+          "url": "https://www.maxpreps.com/co/fort-collins/fort-collins-lambkins/",
+          "automatedRead": "link-only",
+          "terms": "Terms allow personal non-commercial use and forbid robots, spiders, scrapers, and automatic copying. No numeric rate limit stated.",
+          "cite": "MaxPreps. Give the link. Do not copy the table."
+        },
+        {
+          "publisher": "MaxPreps",
+          "name": "Poudre Impalas",
+          "kind": "html",
+          "url": "https://www.maxpreps.com/co/fort-collins/poudre-impalas/",
+          "automatedRead": "link-only",
+          "terms": "The slug is the Impalas mascot, not the Powderpuffs nickname.",
+          "cite": "MaxPreps. Give the link. Do not copy the table."
+        },
+        {
+          "publisher": "MaxPreps",
+          "name": "Rocky Mountain Lobos",
+          "kind": "html",
+          "url": "https://www.maxpreps.com/co/fort-collins/rocky-mountain-lobos/",
+          "automatedRead": "link-only",
+          "terms": "See the MaxPreps terms above.",
+          "cite": "MaxPreps. Give the link. Do not copy the table."
+        },
+        {
+          "publisher": "MaxPreps",
+          "name": "Fossil Ridge SaberCats",
+          "kind": "html",
+          "url": "https://www.maxpreps.com/co/fort-collins/fossil-ridge-sabercats/",
+          "automatedRead": "link-only",
+          "terms": "See the MaxPreps terms above.",
+          "cite": "MaxPreps. Give the link. Do not copy the table."
+        },
+        {
+          "publisher": "MaxPreps",
+          "name": "Liberty Common Eagles",
+          "kind": "html",
+          "url": "https://www.maxpreps.com/co/fort-collins/liberty-common-eagles/",
+          "automatedRead": "link-only",
+          "terms": "See the MaxPreps terms above.",
+          "cite": "MaxPreps. Give the link. Do not copy the table."
+        },
+        {
+          "publisher": "MaxPreps",
+          "name": "Timnath Cubs",
+          "kind": "html",
+          "url": "https://www.maxpreps.com/co/timnath/timnath-cubs/",
+          "automatedRead": "link-only",
+          "terms": "See the MaxPreps terms above.",
+          "cite": "MaxPreps. Give the link. Do not copy the table."
+        },
+        {
+          "publisher": "MaxPreps",
+          "name": "Wellington Eagles",
+          "kind": "html",
+          "url": "https://www.maxpreps.com/co/wellington/wellington-eagles/",
+          "automatedRead": "link-only",
+          "terms": "See the MaxPreps terms above.",
+          "cite": "MaxPreps. Give the link. Do not copy the table."
+        },
+        {
+          "publisher": "MaxPreps",
+          "name": "Sport schedule pattern",
+          "kind": "template",
+          "url": "https://www.maxpreps.com/co/<city>/<school>/<sport>/schedule/",
+          "automatedRead": "link-only",
+          "terms": "Example: https://www.maxpreps.com/co/fort-collins/fort-collins-lambkins/basketball/schedule/. Paths containing /local/ are disallowed to every crawler, including the local/team/schedule.aspx links CHSAANow prints.",
+          "cite": "MaxPreps. Give the link. Do not copy the table."
+        },
+        {
+          "publisher": "MaxPreps",
+          "name": "Colorado school directory, football",
+          "kind": "html",
+          "url": "https://www.maxpreps.com/co/football/schools/",
+          "automatedRead": "read-after-robots",
+          "terms": "Lists every Colorado school page in the sport with its city. Use this to re-resolve a slug. Slugs change without notice: /co/fort-collins/fort-collins-high-school-lambkins/ now 404s.",
+          "cite": "MaxPreps."
+        },
+        {
+          "publisher": "MaxPreps",
+          "name": "Colorado school directory, basketball",
+          "kind": "html",
+          "url": "https://www.maxpreps.com/co/basketball/schools/",
+          "automatedRead": "read-after-robots",
+          "terms": "Same as the football directory, for the winter sport.",
+          "cite": "MaxPreps."
+        },
+        {
+          "publisher": "Poudre School District",
+          "name": "High School Athletics",
+          "kind": "html",
+          "url": "https://www.psdschools.org/programs-services/athletics/high-school-athletics",
+          "automatedRead": "blocked-for-automated",
+          "terms": "Sports, fees, and the athletic director and phone number for each school. An automated request gets a Cloudflare Just a moment challenge. Do not try to pass it. Do not link psdathletics.org, which PSD is retiring and which fails a TLS handshake.",
+          "cite": "Poudre School District."
+        }
+      ],
+      "gaps": [
+        "No score feed of any kind was found for CHSAA, CHSAANow, MaxPreps, or Poudre School District. CHSAANow blocks named AI crawlers outright, so an agent with one of those user agents must return links only.",
+        "CHSAANow answers an unknown path with HTTP 200 and a page titled Not Found. Check the title, not the status.",
+        "CHSAANow game pages do not resolve for an HTTP client. On 19 December 2026 every game URL tried, taken from CHSAANow's own sitemap and its own sport pages, returned 200 with a Not Found title. Do not use a game permalink. Use a school page or a scoreboard.",
+        "schools.chsaa.org redirects to a sign-in page. It is not a public door.",
+        "Undocumented ESPN JSON endpoints are left out on purpose."
+      ]
+    },
+    {
+      "id": "pickleball",
+      "question": "Where is pickleball open play?",
+      "doors": [
+        {
+          "publisher": "NoCo Pickleball Open Play",
+          "name": "Open play finder",
+          "kind": "html",
+          "url": "https://noco-openplay-pickleball.grok.me/",
+          "automatedRead": "use",
+          "terms": "Fort Collins first, then Northern Colorado. Humans use this page.",
+          "cite": "NoCo Pickleball Open Play. Link people here, not to the raw JSON."
+        },
+        {
+          "publisher": "NoCo Pickleball Open Play",
+          "name": "Open play API",
+          "kind": "json",
+          "url": "https://noco-openplay-pickleball.grok.me/api/open-play",
+          "automatedRead": "use",
+          "terms": "Queries: ?upcoming=1 for the rest of today, ?date=YYYY-MM-DD&days=7 for a week, city=Fort Collins. Dates are America/Denver. Keep dataUpdated.",
+          "cite": "NoCo Pickleball Open Play. Say that times can change and should be verified before going."
+        },
+        {
+          "publisher": "NoCo Pickleball Open Play",
+          "name": "Agent map",
+          "kind": "llms-txt",
+          "url": "https://noco-openplay-pickleball.grok.me/llms.txt",
+          "automatedRead": "use",
+          "terms": "This publisher's own agent map.",
+          "cite": "NoCo Pickleball Open Play."
+        },
+        {
+          "publisher": "NoCo Pickleball Open Play",
+          "name": "Agent docs",
+          "kind": "html",
+          "url": "https://noco-openplay-pickleball.grok.me/for-agents",
+          "automatedRead": "use",
+          "terms": "Venue pages are https://noco-openplay-pickleball.grok.me/venue/{venueId}. Do not invent a session that is absent from the API. For Zero Zero Two, their own map says to confirm in the venue's app.",
+          "cite": "NoCo Pickleball Open Play."
+        }
+      ]
+    },
+    {
+      "id": "groups",
+      "question": "Which groups meet near town?",
+      "doors": [
+        {
+          "publisher": "Meetup",
+          "name": "Find near Fort Collins",
+          "kind": "html",
+          "url": "https://www.meetup.com/find/?location=us--co--fort-collins&source=EVENTS",
+          "automatedRead": "read-after-robots",
+          "terms": "Public HTML of groups and events within about 18 miles. The page states no license. The machine-readable endpoint api.meetup.com/gql-ext answers POST only and needs a bearer token, and the API guide limits clients to 500 query points every 60 seconds.",
+          "cite": "Meetup, and link the group."
+        }
+      ],
+      "gaps": ["Do not bulk-export Meetup. Do not call the API without a token the user supplies."]
+    },
+    {
+      "id": "statewide",
+      "question": "What does the state tourism office list for Fort Collins?",
+      "doors": [
+        {
+          "publisher": "ColoradoInfo",
+          "name": "Fort Collins tag iCal",
+          "kind": "ical",
+          "url": "https://coloradoinfo.com/events/tag/fort-collins/?ical=1",
+          "automatedRead": "use",
+          "terms": "Login-free iCal. The statewide feed sets a one-hour refresh hint. Neither feed states a license or a server rate limit.",
+          "cite": "ColoradoInfo when the item came from this feed."
+        },
+        {
+          "publisher": "ColoradoInfo",
+          "name": "Statewide iCal",
+          "kind": "ical",
+          "url": "https://coloradoinfo.com/events/?ical=1",
+          "automatedRead": "use",
+          "terms": "Wider than the city: Denver, Colorado Springs, Loveland, and elsewhere.",
+          "cite": "ColoradoInfo."
+        }
+      ],
+      "gaps": ["Prefer the Visit Fort Collins RSS for town events."]
+    },
+    {
+      "id": "weather-maps-transit",
+      "question": "What is the weather, where is the map, and when is the bus?",
+      "doors": [
+        {
+          "publisher": "National Weather Service",
+          "name": "API root",
+          "kind": "json",
+          "url": "https://api.weather.gov/",
+          "automatedRead": "use",
+          "terms": "No key. Send a User-Agent that names the app and a contact.",
+          "cite": "National Weather Service."
+        },
+        {
+          "publisher": "National Weather Service",
+          "name": "Fort Collins point",
+          "kind": "json",
+          "url": "https://api.weather.gov/points/40.5853,-105.0844",
+          "automatedRead": "use",
+          "terms": "Returns the forecast URL and the station list for that point. Take the grid from this response rather than hard-coding it.",
+          "cite": "National Weather Service."
+        },
+        {
+          "publisher": "National Weather Service",
+          "name": "Gridpoint forecast",
+          "kind": "json",
+          "url": "https://api.weather.gov/gridpoints/BOU/63,100/forecast",
+          "automatedRead": "use",
+          "terms": "This grid is the one /points/40.5853,-105.0844 returned on 19 December 2026. Re-read /points before trusting it.",
+          "cite": "National Weather Service."
+        },
+        {
+          "publisher": "National Weather Service",
+          "name": "Fort Collins-Loveland airport observations",
+          "kind": "json",
+          "url": "https://api.weather.gov/stations/KFNL/observations/latest",
+          "automatedRead": "use",
+          "terms": "Latest observation. Timestamp is UTC.",
+          "cite": "National Weather Service."
+        },
+        {
+          "publisher": "City of Fort Collins",
+          "name": "Open Data hub",
+          "kind": "html",
+          "url": "https://open-data-fcgov.hub.arcgis.com/",
+          "automatedRead": "read-after-robots",
+          "terms": "Maps and civic datasets. This is not the events calendar, and the datasets are the City's, not this site's.",
+          "cite": "City of Fort Collins."
+        },
+        {
+          "publisher": "CDOT via Trillium",
+          "name": "Colorado GTFS catalog",
+          "kind": "html",
+          "url": "https://colorado-gtfs.trilliumtransit.com/",
+          "automatedRead": "use",
+          "terms": "Catalog of Colorado transit GTFS feeds, including Transfort.",
+          "cite": "The Colorado GTFS catalog and the transit district."
+        },
+        {
+          "publisher": "Transfort",
+          "name": "GTFS zip, district copy",
+          "kind": "gtfs",
+          "url": "https://ridetransfort.com/wp-content/uploads/transfort_gtfs.zip",
+          "automatedRead": "use",
+          "terms": "Returned application/zip on 19 December 2026. The license is part of the download. Link the zip and the license. Do not rehost the file. Downloading it means accepting Transfort's terms.",
+          "cite": "Transfort."
+        },
+        {
+          "publisher": "Transfort",
+          "name": "GTFS zip, Flex v2 feed",
+          "kind": "gtfs",
+          "url": "https://data.trilliumtransit.com/gtfs/transfort-co-us/transfort-co-us--flex-v2.zip",
+          "automatedRead": "use",
+          "terms": "The Flex v2 feed the same catalog links. Same license terms as above.",
+          "cite": "Transfort."
+        }
+      ]
+    },
+    {
+      "id": "recreation",
+      "question": "How do I sign up for a City recreation class?",
+      "doors": [
+        {
+          "publisher": "City of Fort Collins Parks and Recreation",
+          "name": "The Recreator",
+          "kind": "html",
+          "url": "https://www.fortcollins.gov/Activities/Recreation/Recreator",
+          "automatedRead": "blocked-for-automated",
+          "terms": "The seasonal program guide, published three times a year with the registration dates for each program area. fcgov.com/recreator 301s here.",
+          "cite": "City of Fort Collins."
+        },
+        {
+          "publisher": "City of Fort Collins",
+          "name": "Sign up for classes and events",
+          "kind": "html",
+          "url": "https://www.fortcollins.gov/Activities/Sign-Up-for-Classes-and-Events",
+          "automatedRead": "blocked-for-automated",
+          "terms": "The City's own index of where to register: recreation, natural areas, Museum of Discovery, The Gardens, Lincoln Center, Center for Creativity.",
+          "cite": "City of Fort Collins."
+        },
+        {
+          "publisher": "City of Fort Collins Parks and Recreation",
+          "name": "WebTrac signup",
+          "kind": "html",
+          "url": "https://webtrac.fcgov.com/",
+          "automatedRead": "blocked-for-automated",
+          "terms": "Where the person registers, alongside in person at a recreation center or by phone at 970-221-6655. The City calls online the fastest route. The host moved and still refuses an automated client with a Cloudflare Attention Required page, and it holds household accounts and card payments. Do not log in. Do not try to pass the block.",
+          "cite": "City of Fort Collins."
+        }
+      ],
+      "gaps": [
+        "There is no machine-readable class list. Until Recreation publishes one, link the Recreator and leave registration to the person."
+      ]
+    }
+  ],
+  "thisSite": [
+    { "path": "/", "kind": "html", "url": "https://fort-collins.vercel.app/" },
+    { "path": "/index.md", "kind": "markdown", "url": "https://fort-collins.vercel.app/index.md" },
+    { "path": "/llms.txt", "kind": "llms-txt", "url": "https://fort-collins.vercel.app/llms.txt" },
+    { "path": "/doors.json", "kind": "json", "url": "https://fort-collins.vercel.app/doors.json" },
+    { "path": "/sitemap.xml", "kind": "xml-sitemap", "url": "https://fort-collins.vercel.app/sitemap.xml" }
+  ]
+}

@@ -1,6 +1,6 @@
 ---
 name: fort-collins
-description: Use when asked what is going on in Fort Collins, Colorado, including events, library programs, CSU news, Rams scores, happy hours, downtown promotions, recreation classes, pickleball open play, or local groups.
+description: Use when asked what is going on in Fort Collins, Colorado, including events, library programs, CSU news, Rams scores, high school scores and schedules, happy hours, downtown promotions, recreation classes, pickleball open play, or local groups.
 ---
 
 Read https://fort-collins.vercel.app/llms.txt. Answer only by opening the door that file names
@@ -9,3 +9,19 @@ verification date. One request. Do not copy their listing. If the
 door forbids automatic copying, return the link. If the door fails,
 say so. For City recreation classes, link the Recreator and leave
 WebTrac signup to the person.
+
+https://fort-collins.vercel.app/doors.json is the same map as data, with
+every door typed and its terms attached. Read it instead of the prose if
+you would rather parse.
+
+For high school sport, Poudre School District R-1 covers Fort Collins,
+Fossil Ridge, Poudre, Rocky Mountain, Timnath, and Wellington, plus the
+charters Liberty Common and Poudre Community Academy. Open that school's
+CHSAANow member page, or link its MaxPreps page for the person to open.
+No publisher here has a score feed, so never guess a score or a schedule.
+CHSAANow answers a bad path with HTTP 200 and a page titled "Not Found",
+and its game permalinks do not resolve for an HTTP client: use a school
+page or a scoreboard. Read https://chsaanow.com/robots.txt against your
+own user agent before fetching it, because it blocks named AI crawlers.
+MaxPreps forbids automatic copying, so link it and quote nothing.
+"Centennial" is not a Fort Collins sports school.

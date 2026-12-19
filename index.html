@@ -7,6 +7,7 @@
   <meta name="description" content="A navigation index for Fort Collins, Colorado. Facts live on the linked sites.">
   <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
   <link rel="alternate" type="text/markdown" href="/index.md" title="index.md">
+  <link rel="alternate" type="application/json" href="/doors.json" title="doors.json">
   <style>
     :root { color-scheme: light dark; }
     body {
@@ -24,7 +25,7 @@
 </head>
 <body>
   <h1>Fort Collins, for agents</h1>
-  <p>A navigation index for Fort Collins, Colorado, published by TheoryWorks.agency as a free demonstration. Facts live on the linked sites. Cite those sites. The same list is at <a href="/llms.txt">/llms.txt</a> and <a href="/index.md">/index.md</a>.</p>
+  <p>A navigation index for Fort Collins, Colorado, published by TheoryWorks.agency as a free demonstration. Facts live on the linked sites. Cite those sites. The same list is at <a href="/llms.txt">/llms.txt</a>, <a href="/index.md">/index.md</a>, and, as one machine-readable file with every door typed and its terms attached, <a href="/doors.json">/doors.json</a>.</p>
   <p>Open the door named for the question, once. There are no ads and no paid placements.</p>
 
   <h2>What is happening in town</h2>
@@ -45,7 +46,8 @@
 
   <h2>City events</h2>
   <ul>
-    <li><a href="https://www.fortcollins.gov/Event-Folder/Event-Calendar">City of Fort Collins event calendar</a>. City-organized events. Cite the City and keep the event URL.</li>
+    <li><a href="https://www.fortcollins.gov/Events/Event-Calendar">City of Fort Collins event calendar</a>. City-organized events only: Council and boards and commissions, arts and culture, recreation, natural areas. Other community events go to Visit Fort Collins, volunteering to the Engage calendar. No events RSS was found. Cite the City and keep the event URL.</li>
+    <li>The City moved its whole site, and <code>fcgov.com</code> addresses now 301 to <code>fortcollins.gov</code>. Every <code>fortcollins.gov</code> page refuses an automated request with Akamai 403, so a person's browser is the client. Re-resolve a City page from <a href="https://www.fortcollins.gov/">fortcollins.gov</a> rather than a remembered path, and do not try to pass that block.</li>
   </ul>
 
   <h2>Drink and food specials</h2>
@@ -61,9 +63,17 @@
     <li><a href="https://csurams.com/rss_feeds">Story feeds</a> are headlines, not scores.</li>
   </ul>
 
-  <h2>High school scores</h2>
+  <h2>High school sports</h2>
+  <p>Poudre School District R-1 serves Fort Collins and names six comprehensive high schools: Fort Collins, Fossil Ridge, Poudre, and Rocky Mountain in the city, plus Timnath and Wellington in the neighbouring towns it serves. Two charters field teams, Liberty Common and Poudre Community Academy. No publisher here offers a feed an agent may read. Give the person the page. Do not copy a score table.</p>
   <ul>
-    <li><a href="https://www.maxpreps.com/co/fort-collins/fort-collins-high-school-lambkins/">Fort Collins High School on MaxPreps</a>. Give the person this link. Do not copy the score table. MaxPreps forbids automatic copying.</li>
+    <li>CHSAANow member school page, one per school, public HTML: <a href="https://chsaanow.com/schools/fort-collins">Fort Collins</a>, <a href="https://chsaanow.com/schools/poudre">Poudre</a>, <a href="https://chsaanow.com/schools/fossil-ridge">Fossil Ridge</a>, <a href="https://chsaanow.com/schools/rocky-mountain">Rocky Mountain</a>, <a href="https://chsaanow.com/schools/poudre-community-academy">Poudre Community Academy</a>, <a href="https://chsaanow.com/schools/liberty-common">Liberty Common</a>. Directory: <a href="https://chsaanow.com/schools">CHSAA Member Schools</a>. Cite CHSAANow.</li>
+    <li>CHSAANow terms: <code>robots.txt</code> allows <code>User-agent: *</code> but disallows dated scoreboards (<code>/*scoreboard?*day=</code>), <code>/preview/</code>, and <code>/programs/</code>, and it disallows <code>/</code> for named AI crawlers including GPTBot, ChatGPT-User, OAI-SearchBot, ClaudeBot, anthropic-ai, Claude-Web, Google-Extended, Applebot-Extended, Bytespider, CCBot, Amazonbot, and PerplexityBot. <a href="https://chsaanow.com/robots.txt">Check the file against your own user agent</a> before fetching. If you are named there, return the link.</li>
+    <li>Scores: <a href="https://chsaanow.com/sports/football/scoreboard">football</a>, <a href="https://chsaanow.com/sports/boys-basketball/scoreboard">boys basketball</a>, <a href="https://chsaanow.com/sports/girls-basketball/scoreboard">girls basketball</a>. The sport slug also works on a sport page, and <a href="https://chsaanow.com/sports">the sports index</a> lists them all. Use the undated scoreboard; <code>?day=</code> is disallowed to every crawler. Cite CHSAANow.</li>
+    <li>Game permalinks do not hold. CHSAANow answers an unknown path with HTTP 200 and a page titled "Not Found", and on 19 December 2026 its game pages did that even when the URL came from CHSAANow's own sitemap and its own sport pages. Do not send anyone to a game URL you did not open this minute. The school pages and scoreboards above do render.</li>
+    <li>MaxPreps school pages, for the person to open: <a href="https://www.maxpreps.com/co/fort-collins/fort-collins-lambkins/">Fort Collins Lambkins</a>, <a href="https://www.maxpreps.com/co/fort-collins/poudre-impalas/">Poudre Impalas</a>, <a href="https://www.maxpreps.com/co/fort-collins/rocky-mountain-lobos/">Rocky Mountain Lobos</a>, <a href="https://www.maxpreps.com/co/fort-collins/fossil-ridge-sabercats/">Fossil Ridge SaberCats</a>, <a href="https://www.maxpreps.com/co/fort-collins/liberty-common-eagles/">Liberty Common Eagles</a>, <a href="https://www.maxpreps.com/co/timnath/timnath-cubs/">Timnath Cubs</a>, <a href="https://www.maxpreps.com/co/wellington/wellington-eagles/">Wellington Eagles</a>. A schedule is <code>.../&lt;school&gt;/&lt;sport&gt;/schedule/</code>, for example <a href="https://www.maxpreps.com/co/fort-collins/fort-collins-lambkins/basketball/schedule/">Fort Collins basketball</a>. MaxPreps allows personal non-commercial use and forbids automatic copying. Give the link. Do not copy the table.</li>
+    <li>MaxPreps slugs change without notice; the path this index used until 18 December 2026 now 404s. Re-resolve one from <a href="https://www.maxpreps.com/co/football/schools/">the Colorado football school list</a> or <a href="https://www.maxpreps.com/co/basketball/schools/">the Colorado basketball school list</a>, which print each school's city.</li>
+    <li><a href="https://www.psdschools.org/programs-services/athletics/high-school-athletics">Poudre School District athletics</a>: sports, fees, and each school's athletic director. A person's browser opens it; an automated request gets a Cloudflare challenge, so link it rather than fetching it. Do not link <code>psdathletics.org</code>, which the district is retiring.</li>
+    <li>Two traps. <code>schools.chsaa.org</code> is a sign-in wall. MaxPreps paths containing <code>/local/</code>, including the ones CHSAANow prints, are disallowed to every crawler. And "Centennial" is not a Fort Collins sports school: those pages are San Luis, Pueblo, and the city of Centennial south of Denver, while PSD's Centennial High School in Fort Collins fields no CHSAA teams of its own.</li>
   </ul>
 
   <h2>Pickleball open play</h2>
@@ -83,17 +93,18 @@
 
   <h2>Weather, maps, and buses</h2>
   <ul>
-    <li><a href="https://api.weather.gov/">National Weather Service API</a>. Call <code>/points/{lat},{lon}</code> and cite the National Weather Service.</li>
+    <li><a href="https://api.weather.gov/">National Weather Service API</a>. No key. Send a User-Agent that names the app and a contact. Start at <a href="https://api.weather.gov/points/40.5853,-105.0844">the Fort Collins point</a> and take the forecast URL and grid from its own response, then read <a href="https://api.weather.gov/stations/KFNL/observations/latest">Fort Collins-Loveland airport observations</a>. Cite the National Weather Service.</li>
     <li><a href="https://open-data-fcgov.hub.arcgis.com/">City of Fort Collins Open Data</a>. Maps and civic datasets, not the events calendar.</li>
-    <li><a href="https://colorado-gtfs.trilliumtransit.com/">Colorado GTFS catalog</a> lists Transfort. The city's license is part of the download.</li>
+    <li><a href="https://colorado-gtfs.trilliumtransit.com/">Colorado GTFS catalog</a> lists Transfort and links two zips: <a href="https://ridetransfort.com/wp-content/uploads/transfort_gtfs.zip">transfort_gtfs.zip</a> and the Flex v2 feed <a href="https://data.trilliumtransit.com/gtfs/transfort-co-us/transfort-co-us--flex-v2.zip">transfort-co-us--flex-v2.zip</a>. The license is part of the download. Link the zip. Do not rehost it.</li>
   </ul>
 
   <h2>Recreation classes</h2>
   <ul>
-    <li><a href="https://www.fcgov.com/recreator">The Recreator</a>. Public program guide. Cite the City.</li>
-    <li><a href="https://www.fcgov.com/recreation/registration.php">How to register</a>. The person registers on WebTrac, in person, or at 970-221-6655. Do not log in for them.</li>
+    <li><a href="https://www.fortcollins.gov/Activities/Recreation/Recreator">The Recreator</a>. The seasonal program guide, with the registration dates for each program area. Cite the City.</li>
+    <li><a href="https://www.fortcollins.gov/Activities/Sign-Up-for-Classes-and-Events">Sign up for classes and events</a>. The City's own index of where to register, covering recreation, natural areas, the Museum of Discovery, The Gardens, the Lincoln Center, and the Center for Creativity.</li>
+    <li>Registration is the person's own act, on <a href="https://webtrac.fcgov.com/">WebTrac</a>, in person at a recreation center, or at 970-221-6655. WebTrac refuses an automated client and holds household accounts and card payments. Do not log in for them, and do not try to pass that block. No machine-readable class list exists yet.
   </ul>
 
-  <p class="note">TheoryWorks.agency built this map. Checked 18 December 2026.</p>
+  <p class="note">TheoryWorks.agency built this map. Checked 18 and 19 December 2026.</p>
 </body>
 </html>

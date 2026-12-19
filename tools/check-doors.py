@@ -1,0 +1,294 @@
+#!/usr/bin/env python3
+"""Check every door this index points at.
+
+Reads the published files, pulls out every http(s) URL, and asks each one
+whether it is alive. Exits 1 if a door is dead, so it can run in CI or from
+git hooks. A door that was alive last month and 404s today is how this site
+stopped working for high-school scores, so check before you publish.
+
+Two things a plain status code gets wrong, and this script handles:
+
+  * Soft 404. CHSAANow answers an unknown path with HTTP 200 and a page
+    titled "Not Found". The title is checked on any HTML response.
+  * Bot wall. The City and the school district stand behind Cloudflare.
+    A 403 or a "Just a moment..." title means an automated request was
+    refused, not that the door is gone. Those are reported separately and
+    are not failures, because a person's browser still opens the page.
+
+Usage:
+    tools/check-doors.py            # check every URL in the published files
+    tools/check-doors.py --live     # also compare the deployed site to the repo
+    tools/check-doors.py --quiet    # only print problems
+"""
+
+import argparse
+import json
+import re
+import ssl
+import sys
+import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# Files whose URLs are published to agents.
+SOURCES = [
+    "index.md",
+    "llms.txt",
+    "index.html",
+    "doors.json",
+    "sitemap.xml",
+    "README.md",
+    "skill/fort-collins/SKILL.md",
+]
+
+# A backtick stays out of the match: these files wrap URLs in `code` spans,
+# and a trailing backtick once turned a live door into a 404.
+URL_RE = re.compile(r'(https?://[^\s)"\'<>\\`]+)(.)')
+
+# Templates, not doors: /venue/{venueId}, /venue/<slug>/, /points/{lat},{lon}
+TEMPLATE_CHARS = ("<", ">", "{", "}", "$(", "[")
+
+# Not links. The sitemap schema namespace, and the XML prolog.
+NOT_LINKS = ("http://www.sitemaps.org/", "http://www.w3.org/")
+
+# Endpoints that answer POST, not GET. A GET 404 is not a dead door.
+POST_ONLY = {"https://api.meetup.com/gql-ext"}
+
+# This site's own paths. Checked against production only with --live.
+SELF_ORIGIN = "https://fort-collins.vercel.app"
+
+USER_AGENT = (
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/131.0 Safari/537.33"
+)
+
+# Publishers that refuse datacenter traffic while serving people normally.
+# Verified by hand on 19 December 2026: Akamai 403 on every fortcollins.gov
+# page, and a Cloudflare challenge on the WebTrac host. The school district
+# serves one page to some clients and a challenge to others. If a wall starts
+# answering us, that is fine. A 403 from these hosts is not a dead door.
+BOT_WALL_SUFFIXES = (
+    "fortcollins.gov",
+    "fcgov.com",
+    "psdschools.org",
+    "myvscloud.com",
+)
+
+
+def is_wall_host(host):
+    return any(host == s or host.endswith("." + s) for s in BOT_WALL_SUFFIXES)
+
+# A 200 that is really an error page, matched against <title>, case-insensitively.
+SOFT_404_TITLES = (
+    "not found",
+    "404",
+    "page not found",
+    "page unavailable",
+    "error",
+    "access denied",
+    "just a moment",
+    "attention required",
+    "can't access this page",
+    "sign in",
+    "403 forbidden",
+)
+
+CTX = ssl.create_default_context()
+
+
+def candidate_urls():
+    urls = {}
+    for name in SOURCES:
+        path = ROOT / name
+        if not path.exists():
+            print(f"missing source file: {name}", file=sys.stderr)
+            continue
+        for url, trailing in URL_RE.findall(path.read_text(encoding="utf-8")):
+            # A URL cut off by an opening < or an HTML entity was a template
+            # in the prose, not a door. "&lt;" survives because the regex stops
+            # at ";" only after "&lt" is already in the match.
+            if trailing == "<" or url.rstrip(".,;:!?'\"").endswith("&lt"):
+                continue
+            url = url.rstrip(".,;:!?'\"")
+            if url.startswith(NOT_LINKS):
+                continue
+            if any(c in url for c in TEMPLATE_CHARS) or "&lt;" in url or "&gt;" in url:
+                continue
+            urls.setdefault(url, set()).add(name)
+    return urls
+
+
+def fetch(url, timeout=25):
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    if url in POST_ONLY:
+        req.method = "POST"
+        req.add_header("Content-Type", "application/json")
+        req.data = b'{"query":"{__typename}"}'
+    elif url.lower().endswith(".zip"):
+        req.add_header("Range", "bytes=0-2047")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout, context=CTX) as resp:
+            body = resp.read(200_000)
+            return {
+                "status": resp.status,
+                "ctype": (resp.headers.get("Content-Type") or "").lower(),
+                "final": resp.geturl(),
+                "body": body,
+            }
+    except urllib.error.HTTPError as exc:
+        return {
+            "status": exc.code,
+            "ctype": (exc.headers.get("Content-Type") or "").lower() if exc.headers else "",
+            "final": url,
+            "body": exc.read(200_000) if exc.fp else b"",
+        }
+    except Exception as exc:  # DNS, TLS, timeout
+        return {"status": 0, "ctype": "", "final": url, "body": b"", "error": str(exc)}
+
+
+def title_of(body):
+    match = re.search(rb"<title[^>]*>(.{0,300}?)</title>", body, re.I | re.S)
+    if not match:
+        return ""
+    return re.sub(r"\s+", " ", match.group(1).decode("utf-8", "replace")).strip()
+
+
+def classify(url, result):
+    """Return (verdict, detail). verdict in ok / wall / soft / dead."""
+    from urllib.parse import urlparse
+
+    host = urlparse(url).hostname or ""
+    status = result["status"]
+    title = title_of(result["body"]) if result["body"] else ""
+
+    def is_wall():
+        return (
+            status in (401, 403, 405, 429, 503)
+            or "just a moment" in title.lower()
+            or "attention required" in title.lower()
+        )
+
+    if status == 0:
+        if is_wall_host(host):
+            return "wall", result.get("error", "no response")
+        return "dead", result.get("error", "no response")
+
+    prolog = result["body"][:200].lstrip()
+    is_xml = prolog.startswith(b"<?xml") or "xml" in result["ctype"]
+    if status in (200, 201, 204, 206):
+        if is_xml:
+            return "ok", f"{status} xml"
+        if "text/html" in result["ctype"] or prolog.startswith(b"<"):
+            low = title.lower()
+            if any(s in low for s in SOFT_404_TITLES):
+                if "just a moment" in low or "attention required" in low or "sign in" in low:
+                    return "wall", f'title "{title}"'
+                return "soft", f'200 with title "{title}"'
+            if not title and "json" not in result["ctype"] and "octet-stream" not in result["ctype"]:
+                return "soft", "200 with no <title> on an HTML body"
+        return "ok", f"{status} {result['ctype'].split(';')[0] or '?'}"
+
+    if status in (301, 302, 303, 307, 308):
+        return "ok", f"{status} redirect chain ended elsewhere"
+
+    if status in (404, 410):
+        # A wall host still means it when it says the page is gone.
+        return "dead", f"HTTP {status}"
+
+    if is_wall() or is_wall_host(host):
+        note = " (this publisher refuses automated clients)" if is_wall_host(host) else ""
+        return "wall", f"HTTP {status}{note}"
+
+    return "dead", f"HTTP {status}"
+
+
+def check(url):
+    result = fetch(url)
+    verdict, detail = classify(url, result)
+    if verdict in ("dead", "soft"):
+        retry = fetch(url)  # one retry; a shared front door flakes often
+        verdict2, detail2 = classify(url, retry)
+        if verdict2 == "ok":
+            return url, "flaked", f"{detail}, then ok"
+        return url, verdict, detail if verdict == verdict2 else f"{detail} / {detail2}"
+    return url, verdict, detail
+
+
+def compare_live():
+    """Flag a repo that was edited and never deployed."""
+    from urllib.parse import urlparse
+
+    problems = []
+    origin = "https://fort-collins.vercel.app"
+    for name in ("index.md", "llms.txt", "index.html", "doors.json", "sitemap.xml"):
+        local = (ROOT / name).read_text(encoding="utf-8")
+        result = fetch(f"{origin}/{name}")
+        if result["status"] != 200:
+            problems.append(f"{name}: deployed copy returned {result['status']}")
+            continue
+        try:
+            live = result["body"].decode("utf-8")
+        except UnicodeDecodeError:
+            problems.append(f"{name}: deployed copy is not utf-8")
+            continue
+        if name.endswith(".json"):
+            same = json.loads(live) == json.loads(local)
+        else:
+            same = live.strip() == local.strip()
+        if not same:
+            problems.append(f"{name}: deployed copy differs from the repo")
+    return problems
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--live", action="store_true", help="also compare the deployed site")
+    ap.add_argument("--quiet", action="store_true", help="only print problems")
+    args = ap.parse_args()
+
+    urls = candidate_urls()
+    if not args.live:
+        # This site's own paths only exist in production once these lines are
+        # deployed. --live checks them against the deployed copy.
+        urls = {u: s for u, s in urls.items() if not u.startswith(SELF_ORIGIN)}
+    order = {url: i for i, url in enumerate(urls)}
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = sorted(pool.map(check, urls), key=lambda r: order[r[0]])
+
+    buckets = {"ok": [], "flaked": [], "wall": [], "soft": [], "dead": []}
+    for url, verdict, detail in results:
+        buckets[verdict].append((url, detail))
+
+    if not args.quiet:
+        for url, detail in buckets["ok"]:
+            print(f"  ok    {url}  [{detail}]")
+    for url, detail in buckets["flaked"]:
+        print(f"  ~      {url}  [{detail}]")
+    for url, detail in buckets["wall"]:
+        print(f"  WALL  {url}  [{detail}]  <- automated request refused; people still get in")
+    for url, detail in buckets["soft"]:
+        print(f"  SOFT  {url}  [{detail}]")
+    for url, detail in buckets["dead"]:
+        print(f"  DEAD  {url}  [{detail}]  <- from {', '.join(sorted(urls[url]))}")
+
+    live_problems = compare_live() if args.live else []
+    for problem in live_problems:
+        print(f"  LIVE  {problem}")
+
+    print(
+        f"\n{len(urls)} doors checked: {len(buckets['ok'])} ok, "
+        f"{len(buckets['flaked'])} flaked, {len(buckets['wall'])} bot-walled, "
+        f"{len(buckets['soft'])} soft-404, {len(buckets['dead'])} dead."
+    )
+    if buckets["dead"] or buckets["soft"] or live_problems:
+        print("Not clean. Fix or remove the lines above before publishing.")
+        return 1
+    print("Clean. Every link goes where the index says it goes.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
