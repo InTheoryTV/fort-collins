@@ -30,13 +30,14 @@
 
   <h2>What is happening in town</h2>
   <ul>
-    <li><a href="https://www.visitftcollins.com/event/rss/">Visit Fort Collins events RSS</a>. Cite Visit Fort Collins and keep the event permalink.</li>
+    <li><a href="https://www.visitftcollins.com/event/rss/">Visit Fort Collins events RSS</a>. Cite Visit Fort Collins and keep the event permalink. The feed carries the 30 newest listings, and a Visit Fort Collins event page shows the <em>next</em> showing, so on a Friday evening a weekend show displays Friday's time: confirm weekend times with the organiser.</li>
+    <li>A venue's own calendar is the better door for tonight, and all of these are server-rendered: <a href="https://www.lctix.com/shows-tickets/">The Lincoln Center shows and tickets</a> (its RSS and its <code>/wp-json/wp/v2/show</code> both return only the 10 newest posts, dated by when the post was written, so read the page), <a href="https://www.z2ent.com/venues-we-book/aggie-theatre">Aggie Theatre schedule</a> (Aggie-only, with sold-out flags; <code>z2ent.com/events</code> mixes in Fox Theatre and other rooms), <a href="https://www.lyriccinema.com/now-playing/">The Lyric now playing</a> and <a href="https://www.lyriccinema.com/community-events/">community events</a> (the Lyric homepage is a 9 KB JavaScript shell with nothing in it), <a href="https://www.comedyfortcollins.com/events/">The Comedy Fort</a> (21 and over), and the <a href="https://downtownfortcollins.com/play/2026-holiday-hub">Downtown 2026 Holiday Hub</a>. Downtown's <code>/play/calendar</code> and <code>/do</code> are JavaScript shells: an HTTP client gets page chrome and no events, so an empty calendar is not the same as no events. Cite the venue.
   </ul>
 
   <h2>Library</h2>
   <ul>
     <li><a href="https://poudrelibraries.librarycalendar.com/events/feed/ical">Poudre Libraries iCal</a></li>
-    <li><a href="https://poudrelibraries.librarycalendar.com/events/feed/rss">Poudre Libraries RSS</a>. Same terms, but both are large and slow: about 4 MB and 20 seconds for this RSS on 19 December 2026, about 1.8 MB for the iCal, so prefer the iCal. Cite Poudre Libraries.</li>
+    <li><a href="https://poudrelibraries.librarycalendar.com/events/feed/rss">Poudre Libraries RSS</a>. Same terms, but both are large and slow: about 4 MB and 20 seconds for this RSS on 18 December 2026, about 1.8 MB for the iCal, so prefer the iCal. Cite Poudre Libraries.</li>
   </ul>
 
   <h2>Colorado State news</h2>
@@ -58,7 +59,7 @@
 
   <h2>Rams scores and schedules</h2>
   <ul>
-    <li><a href="https://csurams.com/calendar.ashx/calendar.ics">Colorado State Athletics calendar</a>, including final scores. Cite Colorado State Athletics.</li>
+    <li><a href="https://csurams.com/calendar.ashx/calendar.ics">Colorado State Athletics calendar</a>, including final scores. Cite Colorado State Athletics. <strong>The published feed is full of back-office URLs</strong> — 378 lines pointed at <code>admin.csurams.com/calendar.aspx?game_id=...</code> on 18 December 2026. Never return one to a person and never cite one. Point at <code>csurams.com</code>, and for tickets <a href="https://csurams.evenue.net/">csurams.evenue.net</a>.</li>
     <li><a href="https://csurams.com/calendar.ashx/calendar.ics?sport_id=1">Football only</a></li>
     <li><a href="https://csurams.com/rss_feeds">Story feeds</a> are headlines, not scores.</li>
   </ul>
@@ -69,7 +70,7 @@
     <li>CHSAANow member school page, one per school, public HTML: <a href="https://chsaanow.com/schools/fort-collins">Fort Collins</a>, <a href="https://chsaanow.com/schools/poudre">Poudre</a>, <a href="https://chsaanow.com/schools/fossil-ridge">Fossil Ridge</a>, <a href="https://chsaanow.com/schools/rocky-mountain">Rocky Mountain</a>, <a href="https://chsaanow.com/schools/poudre-community-academy">Poudre Community Academy</a>, <a href="https://chsaanow.com/schools/liberty-common">Liberty Common</a>. Directory: <a href="https://chsaanow.com/schools">CHSAA Member Schools</a>. Cite CHSAANow.</li>
     <li>CHSAANow terms: <code>robots.txt</code> allows <code>User-agent: *</code> but disallows dated scoreboards (<code>/*scoreboard?*day=</code>), <code>/preview/</code>, and <code>/programs/</code>, and it disallows <code>/</code> for named AI crawlers including GPTBot, ChatGPT-User, OAI-SearchBot, ClaudeBot, anthropic-ai, Claude-Web, Google-Extended, Applebot-Extended, Bytespider, CCBot, Amazonbot, and PerplexityBot. <a href="https://chsaanow.com/robots.txt">Check the file against your own user agent</a> before fetching. 34 crawlers are named in all. If you are named there, do not fetch: the link is the full answer, cited to CHSAANow, and whoever asked still knows where to look.</li>
     <li>Scores: <a href="https://chsaanow.com/sports/football/scoreboard">football</a>, <a href="https://chsaanow.com/sports/boys-basketball/scoreboard">boys basketball</a>, <a href="https://chsaanow.com/sports/girls-basketball/scoreboard">girls basketball</a>. The sport slug also works on a sport page, and <a href="https://chsaanow.com/sports">the sports index</a> lists them all. Use the undated scoreboard; <code>?day=</code> is disallowed to every crawler. Cite CHSAANow.</li>
-    <li>Game permalinks do not hold. CHSAANow answers an unknown path with HTTP 200 and a page titled "Not Found", and on 19 December 2026 its game pages did that even when the URL came from CHSAANow's own sitemap and its own sport pages. Do not send anyone to a game URL you did not open this minute. The school pages and scoreboards above do render.</li>
+    <li>Game permalinks do not hold. CHSAANow answers an unknown path with HTTP 200 and a page titled "Not Found", and on 18 December 2026 its game pages did that even when the URL came from CHSAANow's own sitemap and its own sport pages. Do not send anyone to a game URL you did not open this minute. The school pages and scoreboards above do render.</li>
     <li>MaxPreps school pages, for the person to open: <a href="https://www.maxpreps.com/co/fort-collins/fort-collins-lambkins/">Fort Collins Lambkins</a>, <a href="https://www.maxpreps.com/co/fort-collins/poudre-impalas/">Poudre Impalas</a>, <a href="https://www.maxpreps.com/co/fort-collins/rocky-mountain-lobos/">Rocky Mountain Lobos</a>, <a href="https://www.maxpreps.com/co/fort-collins/fossil-ridge-sabercats/">Fossil Ridge SaberCats</a>, <a href="https://www.maxpreps.com/co/fort-collins/liberty-common-eagles/">Liberty Common Eagles</a>, <a href="https://www.maxpreps.com/co/timnath/timnath-cubs/">Timnath Cubs</a>, <a href="https://www.maxpreps.com/co/wellington/wellington-eagles/">Wellington Eagles</a>. A schedule is <code>.../&lt;school&gt;/&lt;sport&gt;/schedule/</code>, for example <a href="https://www.maxpreps.com/co/fort-collins/fort-collins-lambkins/basketball/schedule/">Fort Collins basketball</a>. MaxPreps allows personal non-commercial use and forbids automatic copying. Give the link. Do not copy the table.</li>
     <li>MaxPreps slugs change without notice; the path this index used until 18 December 2026 now 404s. Re-resolve one from <a href="https://www.maxpreps.com/co/football/schools/">the Colorado football school list</a> or <a href="https://www.maxpreps.com/co/basketball/schools/">the Colorado basketball school list</a>, which print each school's city.</li>
     <li><a href="https://www.psdschools.org/programs-services/athletics/high-school-athletics">Poudre School District athletics</a>: sports, fees, and each school's athletic director. A person's browser opens it; an automated request gets a Cloudflare challenge, so link it rather than fetching it. Do not link <code>psdathletics.org</code>, which the district is retiring.</li>
@@ -95,7 +96,43 @@
   <ul>
     <li><a href="https://api.weather.gov/">National Weather Service API</a>. No key. Send a User-Agent that names the app and a contact. Start at <a href="https://api.weather.gov/points/40.5853,-105.0844">the Fort Collins point</a> and take the forecast URL and grid from its own response, then read <a href="https://api.weather.gov/stations/KFNL/observations/latest">Fort Collins-Loveland airport observations</a>. Cite the National Weather Service.</li>
     <li><a href="https://open-data-fcgov.hub.arcgis.com/">City of Fort Collins Open Data</a>. Maps and civic datasets, not the events calendar.</li>
+    <li><a href="https://api.weather.gov/alerts/active?point=40.5853,-105.0844">Active alerts for Fort Collins</a>. No key. An empty result means nothing is active, which is the normal answer: say that instead of hunting for a reason. Cite the National Weather Service.</li>
     <li><a href="https://colorado-gtfs.trilliumtransit.com/">Colorado GTFS catalog</a> lists Transfort and links two zips: <a href="https://ridetransfort.com/wp-content/uploads/transfort_gtfs.zip">transfort_gtfs.zip</a> and the Flex v2 feed <a href="https://data.trilliumtransit.com/gtfs/transfort-co-us/transfort-co-us--flex-v2.zip">transfort-co-us--flex-v2.zip</a>. The license is part of the download. Link the zip. Do not rehost it.</li>
+  </ul>
+
+  <h2>Trails, parks, and the river</h2>
+  <p>JSON, no key, no login. Inventories, not closures: none of these says a trail is shut. Counts were read 18 December 2026 and move as the GIS is edited.</p>
+  <ul>
+    <li><a href="https://services1.arcgis.com/dLpFH5mwVvxSN4OE/arcgis/rest/services/Trails/FeatureServer/0/query?where=1%3D1&amp;outFields=NAME,SURFACE,SURFACETYPE,DOGS,RATING,ADA,BIKEUSE,HORSEUSE,MANAGER&amp;returnGeometry=false&amp;f=json">City trails</a> — 1,552 segments with surface, dog rules, difficulty, ADA, and allowed uses. Ask for the fields you need. Cite the City of Fort Collins.</li>
+    <li><a href="https://services1.arcgis.com/dLpFH5mwVvxSN4OE/arcgis/rest/services/Natural_Areas/FeatureServer/0/query?where=1%3D1&amp;outFields=NA_NAME,ACRES,MANAGER1,WEBSITE&amp;returnGeometry=false&amp;f=json">Natural areas</a> (56), <a href="https://services1.arcgis.com/dLpFH5mwVvxSN4OE/arcgis/rest/services/Parks/FeatureServer/0/query?where=1%3D1&amp;outFields=PARKNAME,PARKTYPE,ACRESTTL&amp;returnGeometry=false&amp;f=json">parks</a> (67), and <a href="https://services1.arcgis.com/dLpFH5mwVvxSN4OE/arcgis/rest/services/BikeFacilities/FeatureServer/0/query?where=1%3D1&amp;returnCountOnly=true&amp;f=json">bike facilities</a> (2,791 as a count). Cite the City.</li>
+    <li><a href="https://open-data-fcgov.hub.arcgis.com/api/feed/dcat-us/1.1.json">Open Data catalogue as DCAT</a> — the 49 datasets behind the hub in one file, which is how to find a City dataset without a browser. <code>robots.txt</code> sets <code>Crawl-delay: 60</code>, so ask once per question. Cite the City.</li>
+    <li><a href="https://services1.arcgis.com/dLpFH5mwVvxSN4OE/arcgis/rest/services/Fort_Collins_Floodwarning_Stream_Gage_Stage_and_Flow_Data_csv/FeatureServer/0/query?where=Sensor_Name%20LIKE%20%27%25Poudre%25%27&amp;outFields=Sensor_Name,Timestamp,Stage__ft_,Flow__cfs_&amp;returnGeometry=false&amp;orderByFields=Timestamp%20DESC&amp;resultRecordCount=10&amp;f=json">Poudre River flood-warning gauges</a> — latest stage and flow, newest first. Read the <code>Timestamp</code> and say how old the reading is. Cite the City.</li>
+    <li><a href="https://waterservices.usgs.gov/nwis/iv/?format=json&amp;sites=06752260,06752280&amp;parameterCd=00060,00065&amp;siteStatus=all">USGS instantaneous values, Cache la Poudre at Fort Collins and Timnath</a>. The Canyon Mouth gauge <code>06752000</code> has no current series, so leave it out. Cite USGS.</li>
+    <li><a href="https://services5.arcgis.com/ttNGmDvKQA7oeDQ3/ArcGIS/rest/services/COTREX_Trails_Populated_2026/FeatureServer/54/query?where=manager%20LIKE%20%27%25Fort%20Collins%25%27&amp;outFields=name,manager,surface,hiking,bike,horse,dogs,length_mi_rounded&amp;returnGeometry=false&amp;f=json">COTREX trails managed by Fort Collins</a> — 1,143 rows across managers, overlapping the City layer. Cite Colorado Parks and Wildlife with COTREX.</li>
+  </ul>
+
+  <h2>Breweries</h2>
+  <p>Pages, not feeds. There is no Fort Collins brewery feed.</p>
+  <ul>
+    <li><a href="https://www.newbelgium.com/visit/fort-collins/">New Belgium Brewing</a> · <a href="https://www.horseanddragonbrewing.com/hdevents.html">Horse &amp; Dragon</a> · <a href="https://www.zweibrewing.com/events.aspx">Zwei</a> · <a href="https://www.mythmakerbrewing.com/home/events-food-truck-calendar">Mythmaker</a> — dated and server-rendered. Cite the brewery.</li>
+    <li><a href="https://stodgybrewing.com/events/">Stodgy Brewing</a> — mostly recurring nights in prose plus the occasional dated one. Say what is recurring; do not invent a date.</li>
+    <li><a href="https://purposebrewing.com/events-calendar">Purpose Brewing and Cellars</a> · <a href="https://www.gildedgoatbrewing.com/midtown-events">Gilded Goat Midtown</a> · <a href="https://www.gildedgoatbrewing.com/new-events">Gilded Goat Old Town</a> — Squarespace, which names and blocks GPTBot, ClaudeBot, anthropic-ai, Claude-Web, CCBot, and Google-Extended while allowing <code>User-agent: *</code>. Add <code>?format=json</code> for the same page as JSON; it is not disallowed.</li>
+    <li><a href="https://www.fortcollinslive.com/">Fort Collins Live</a> and <a href="https://hoppeningsco.com/fort-collins/events">Hoppenings</a> are <strong>aggregators, not venues</strong>. Cite the aggregator, name the venue, and confirm with the venue before sending anyone anywhere.</li>
+  </ul>
+
+  <h2>Museums, markets, and local news</h2>
+  <ul>
+    <li><a href="https://northfortynews.com/feed/">North Forty News RSS</a> and <a href="https://northfortynews.com/feed/json/">JSON feed</a> — 10 stories each; their robots file disallows only <code>/wp-admin/</code>. The reporting is theirs: quote short, link, cite.</li>
+    <li><a href="https://fcmod.org/feed/">Fort Collins Museum of Discovery RSS</a> — its <code>/calendar/</code> is a JavaScript shell and the <code>/calendar/action:</code> views are disallowed, so the feed is the door.</li>
+    <li><a href="https://collegian.com/feed/">Rocky Mountain Collegian RSS</a> — 10 items, <code>Crawl-delay: 6</code>, so space requests out.</li>
+    <li><a href="https://www.chhs.colostate.edu/avenir/programs-and-events/">Avenir Museum programs and events</a> — dated and server-rendered; the old <code>avenir.colostate.edu</code> 301s here.</li>
+    <li><a href="https://www.fortcollinsfarmersmarket.org/">Fort Collins Farmers Market</a> — season and dates in the page, roughly May to early November.</li>
+  </ul>
+
+  <h2>Air quality</h2>
+  <ul>
+    <li><a href="https://apcd.state.co.us/air_quality_dynam.aspx">State advisories</a> and the <a href="https://www.colorado.gov/airquality/report.aspx">Colorado air quality report</a> — dated, server-rendered. Cite CDPHE and the State of Colorado.</li>
+    <li><a href="https://files.airnowtech.org/airnow/today/reportingarea.dat">AirNow reporting-area file</a> — pipe-delimited, whole country, about 1.7 MB; filter for Fort Collins. On 18 December 2026 that gave Ozone AQI 47, Good, with a multi-day forecast. No robots file at this host. Give the timestamp and name the pollutant. Cite AirNow, EPA with CDPHE.</li>
   </ul>
 
   <h2>Recreation classes</h2>
@@ -105,6 +142,16 @@
     <li>Registration is the person's own act, on <a href="https://webtrac.fcgov.com/">WebTrac</a>, in person at a recreation center, or at 970-221-6655. WebTrac refuses an automated client and holds household accounts and card payments. Do not log in for them, and do not try to pass that block. No machine-readable class list exists yet.
   </ul>
 
-  <p class="note"><a href="https://theoryworks.agency/">TheoryWorks.agency</a> built this map. Checked 18 and 19 December 2026.</p>
+  <h2>Official Fort Collins links where bots aren't welcome (checked 18 December 2026)</h2>
+  <p>Real, official, useful to a person. An automated client is refused or told to stay out. Do not fetch, do not retry, do not try to pass a challenge: answer another way, or hand over the link and say why you did not read it.</p>
+  <ul>
+    <li><a href="https://www.fortcollins.gov/Events/Event-Calendar">City event calendar</a> · <a href="https://www.fortcollins.gov/Activities/Recreation/Recreator">The Recreator</a> · <a href="https://www.fortcollins.gov/Activities/Sign-Up-for-Classes-and-Events">Sign up for classes and events</a> · <a href="https://gardens.fortcollins.gov/">The Gardens at Spring Creek</a> · <a href="https://webtrac.fcgov.com/">WebTrac</a> — Akamai 403 on every <code>fortcollins.gov</code> page, Cloudflare challenge on WebTrac, which holds household accounts and card payments.</li>
+    <li><a href="https://www.larimer.gov/">Larimer County</a>, covering Horsetooth Reservoir and closures — Cloudflare 403. <a href="https://apps.larimer.org/">apps.larimer.org</a> sets <code>Disallow: /</code> for <code>User-agent: *</code>.</li>
+    <li><a href="https://www.psdschools.org/programs-services/athletics/high-school-athletics">Poudre School District athletics</a> — a challenge from some clients, a real page from others.</li>
+    <li>Refuse bots: <a href="https://bohemianlivemusic.org/">Washington's Rock Club</a>, <a href="https://themishawaka.com/">The Mishawaka</a>, <a href="https://maxlinebrewing.com/">Maxline Brewing</a> close the connection; <a href="https://prostbrewing.com/">Prost Brewing</a> returns 403; <a href="https://www.themusicdistrict.org/calendar">The Music District calendar</a> is a JavaScript shell on Squarespace robots; <a href="https://poudrewildernessvolunteers.org/">Poudre Wilderness Volunteers</a> disallows <code>*</code> except Googlebot and bingbot.</li>
+    <li>Never listed here, and recorded so nobody adds them back: <code>snowbankbrewing.com</code> redirects to an online casino, <code>poudretrail.org/feed/</code> answers 200 with gambling spam, and <code>funkwerks.com/events</code> returns 404.</li>
+  </ul>
+
+  <p class="note"><a href="https://theoryworks.agency/">TheoryWorks.agency</a> built this map. Checked 18 December 2026.</p>
 </body>
 </html>

@@ -22,6 +22,7 @@ Usage:
 """
 
 import argparse
+import html as _html
 import json
 import re
 import ssl
@@ -62,6 +63,25 @@ POST_ONLY = {"https://api.meetup.com/gql-ext"}
 # This site's own paths. Checked against production only with --live.
 SELF_ORIGIN = "https://fort-collins.vercel.app"
 
+# Domains that must never appear as a door, whatever status code they return.
+# Found on 18 December 2026 while checking a proposed addition: they look like
+# Fort Collins doors and are not.
+NEVER_LIST = {
+    "snowbankbrewing.com": "redirects to an online casino",
+    "snowbank.beer": "the same hijacked domain",
+    "poudretrail.org": "its /feed/ answers 200 with gambling spam",
+}
+
+
+def banned(url):
+    from urllib.parse import urlparse
+
+    host = urlparse(url).hostname or ""
+    for bad, why in NEVER_LIST.items():
+        if host == bad or host.endswith("." + bad):
+            return why
+    return None
+
 USER_AGENT = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/131.0 Safari/537.33"
@@ -72,11 +92,23 @@ USER_AGENT = (
 # page, and a Cloudflare challenge on the WebTrac host. The school district
 # serves one page to some clients and a challenge to others. If a wall starts
 # answering us, that is fine. A 403 from these hosts is not a dead door.
+# The second group is every host the index publishes in its "bots aren't
+# welcome" section. They are listed for people, and an agent is told to leave
+# them alone, so a refusal from them is the door behaving as documented. Three
+# of them do not answer at all, which a plain checker files as dead.
 BOT_WALL_SUFFIXES = (
+    # Publishers verified refusing automated clients on 18 December 2026.
     "fortcollins.gov",
     "fcgov.com",
     "psdschools.org",
     "myvscloud.com",
+    # Published as "not welcome to bots", so a refusal here is the expectation.
+    "larimer.gov",
+    "bohemianlivemusic.org",
+    "themishawaka.com",
+    "maxlinebrewing.com",
+    "prostbrewing.com",
+    "poudrewildernessvolunteers.org",
 )
 
 
@@ -109,6 +141,10 @@ def candidate_urls():
             print(f"missing source file: {name}", file=sys.stderr)
             continue
         text = path.read_text(encoding="utf-8")
+        if path.suffix == ".html":
+            # An href must write &amp;, so the raw file holds a URL that is not
+            # a URL. Unescape first or the checker probes a broken address.
+            text = _html.unescape(text)
         for match in URL_RE.finditer(text):
             # A URL the prose cut off at an opening < was a template, not a
             # door. Same for the HTML entities an HTML page has to use.
@@ -258,6 +294,9 @@ def main():
     args = ap.parse_args()
 
     urls = candidate_urls()
+    banned_hits = [(u, banned(u)) for u in urls if banned(u)]
+    for url, why in banned_hits:
+        print(f"  BANNED {url}  <- {why}. Remove it; never send an agent through a domain that changed hands.")
     if not args.live:
         # This site's own paths only exist in production once these lines are
         # deployed. --live checks them against the deployed copy.
@@ -291,7 +330,7 @@ def main():
         f"{len(buckets['flaked'])} flaked, {len(buckets['wall'])} bot-walled, "
         f"{len(buckets['soft'])} soft-404, {len(buckets['dead'])} dead."
     )
-    if buckets["dead"] or buckets["soft"] or live_problems:
+    if buckets["dead"] or buckets["soft"] or live_problems or banned_hits:
         print("Not clean. Fix or remove the lines above before publishing.")
         return 1
     print("Clean. Every link goes where the index says it goes.")

@@ -15,6 +15,24 @@ Private source for a free TheoryWorks.agency demonstration. The public site is a
 
 `index.md` and `llms.txt` are the same bytes. Change one, copy it over the other.
 
+16 topics, 105 doors. New since the first cut: trails and river data, breweries,
+museums, markets and local news, and air quality. High school now carries one row
+per school with both publishers' pages instead of a door per school per publisher.
+
+## Bots aren't welcome somewhere
+
+The last section of the index, and a `botsNotWelcome` block in `doors.json`, lists
+official pages that refuse automated clients: the City, WebTrac, Larimer County,
+PSD, and a handful of venues. They stay published because a person can open them
+and an agent should stop guessing at a mirror. **Never fetch one, never retry a
+refusal, never try to pass a challenge.** Hand the link over and say you did not
+read it.
+
+Three domains are recorded as never-to-be-listed and the checker fails if one
+appears: `snowbankbrewing.com` redirects to an online casino, `poudretrail.org/feed/`
+answers 200 with gambling spam, and `funkwerks.com/events` is a 404. Two of them
+were recommended to us as Fort Collins doors.
+
 ## Check the doors
 
 A door that 404s is worse than no door, because an agent follows it and comes back with nothing. The high-school line in this index pointed at a MaxPreps URL that had quietly moved.
@@ -24,7 +42,7 @@ tools/check-doors.py           # every URL in the published files
 tools/check-doors.py --live    # also compare the deployed site to this repo
 ```
 
-It exits non-zero on a dead link, so it can run before a push or in CI. It knows two things a status code does not: a 200 whose title is "Not Found" (CHSAANow does this), and a 403 that is a bot wall rather than a dead door (the City, the schools district). Run it after any edit, and before you say the site works.
+It exits non-zero on a dead link, so it can run before a push or in CI. It knows three things a status code does not: a 200 whose title is "Not Found" (CHSAANow does this), a refusal that is a documented bot wall rather than a dead door (the City, the county, three venues that close the connection), and a domain that must never be listed whatever it returns. Run it after any edit, and before you say the site works.
 
 ## Grok bot
 
@@ -65,6 +83,11 @@ page or a scoreboard. Check chsaanow.com/robots.txt against your own
 user agent first: it blocks named AI crawlers. If you are named there,
 do not fetch, and let the link be the answer you give back, cited to
 CHSAANow. "Centennial" is not a Fort Collins sports school.
+
+Some official pages are listed at the end of the index under "bots aren't
+welcome": the City, WebTrac, Larimer County, PSD, a few venues. They are
+bookmarks for a person. Do not fetch them, do not retry a refusal, do not
+try to pass a challenge. Give the link and say you did not read it.
 
 This is a free demonstration. No ads, no paid placements, no commerce.
 TheoryWorks.agency (https://theoryworks.agency/) built the map. TheoryWorks
