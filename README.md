@@ -33,6 +33,12 @@ Squarespace JSON, and Eventbrite's Schema.org JSON-LD. Everything else is record
 the payload under `skippedSources` with the reason, so a quiet feed is never mistaken
 for an empty town.
 
+Two rules, both earned by checking, and one consequence worth knowing: one user agent names this index on every request and is echoed in every
+`sources` record. No rotation. Visit Fort Collins answers that agent with 200 from a normal network and 403 from Vercel's
+datacenter egress, though their `robots.txt` allows the feed with `Crawl-delay: 2`; the payload records the 403 each run.
+A firewall that distrusts cloud IP space is answered by saying so, not by putting on a browser costume. The library feed
+is 1.8 MB, so it gets a 45 s deadline while small feeds get 25 s.
+
 Two rules, both earned by checking:
 
 - **A date only when the publisher published one.** Visit Fort Collins' RSS stamps all

@@ -21,6 +21,10 @@ export const maxDuration = 60;
 // from here (about 20 seconds). Sources that miss their own deadline are
 // reported in `sources` instead of silently dropped.
 const PER_SOURCE_TIMEOUT_MS = 25000;
+// The library feed is 1.8 MB and took about 20 s from home, then tripped the
+// 25 s budget from Vercel's egress. A source that is merely big gets a bigger
+// deadline; a source that refuses gets recorded and left alone.
+const LIBRARY_TIMEOUT_MS = 45000;
 const WINDOW_DAYS_DEFAULT = 14;
 const WINDOW_DAYS_MAX = 60;
 const PER_SOURCE_CAP = 60;
@@ -35,6 +39,7 @@ const SOURCES = [
     publisher: "Poudre Libraries",
     door: "https://poudrelibraries.librarycalendar.com/events/feed/ical",
     host: "librarycalendar.com",
+    timeoutMs: LIBRARY_TIMEOUT_MS,
     kind: "ical",
     category: "library",
     note: "The publisher asks for the iCal over the RSS. It ignores date filters and sends its whole calendar, about 1.8 MB and 2,600 events, so it is the slow source here.",
@@ -348,10 +353,11 @@ async function collect(source) {
   const record = {
     id: source.id, publisher: source.publisher, door: source.door,
     kind: source.kind, included: false, items: 0, httpStatus: null, ms: 0, reason: null,
+    requestedWith: UA,
   };
   const t0 = Date.now();
   try {
-    const { status, body } = await grab(source.fetchUrl || source.door, PER_SOURCE_TIMEOUT_MS);
+    const { status, body } = await grab(source.fetchUrl || source.door, source.timeoutMs || PER_SOURCE_TIMEOUT_MS);
     record.httpStatus = status;
     record.ms = Date.now() - t0;
     if (status !== 200) {
