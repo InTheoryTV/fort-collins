@@ -6,12 +6,17 @@ This file is a map. [TheoryWorks.agency](https://theoryworks.agency/) wrote the 
 
 Open the door named for the question, once. Cite the publisher. Keep their permalink, date, and verification note. When the door is a feed or an API, use it. When the door is a page, open the page. If a door forbids automatic copying, return the link. If a door fails, say so. Do not invent a price, a score, or an event.
 
-Checked 18 December 2026. A line stays until the publisher's door changes.
+Checked 18 and 19 December 2026. A line stays until the publisher's door changes.
 
 The same map as one machine-readable file, with every door typed and its terms attached: [doors.json](/doors.json).
 
+**Prefer not to drive this yourself?** [Fort Collins Guide on Grok](https://x.ai/bot/YKU6DKDORfx-8KQ_bUPkF) is a ready-to-use local assistant wired to this index: events, happy hours, trails, alerts, and City services. It answers from these doors and cites these publishers. Nothing here is sponsored and nothing is for sale.
+
+**One fetch for tonight or this weekend:** [api/upcoming.json](https://fort-collins.vercel.app/api/upcoming.json). See the first door under "What is happening in town".
+
 ## What is happening in town
 
+- [Everything on this index that carries a published time](https://fort-collins.vercel.app/api/upcoming.json): Publisher TheoryWorks.agency, pointing elsewhere. One fetch instead of four to six doors. It merges the Poudre Libraries iCal, the Colorado State Athletics iCal, ColoradoInfo's Fort Collins tag, Purpose Brewing's Squarespace JSON, and Eventbrite's own JSON-LD, keeps each publisher's permalink, and sorts by the start time that publisher published. Cached an hour at the edge with a day of stale-serve; `?days=` takes 1 to 60, default 14. Two rules it will not bend: an item is dated only when the publisher's payload carries a start, and nothing behind a bot wall is fetched. So Visit Fort Collins appears as an undated pointer, and Lincoln Center, The Lyric, the Aggie, the Comedy Fort, the Museum of Discovery, UCA, Meetup, and the City appear in `skippedSources` with the reason. Check `sources` before you say a feed is quiet. Cite the publisher named on the item, not this index.
 - [Visit Fort Collins events RSS](https://www.visitftcollins.com/event/rss/): Publisher Visit Fort Collins. Login-free RSS 2.0 for public events within or near the city limits. No license and no rate limit are printed on the feed. Cite Visit Fort Collins and keep the event permalink.
 - Two limits on that feed. It carries the 30 newest listings, verified 18 December 2026, so an event further out is not absent from town, it is off the end of the feed. And a Visit Fort Collins event page shows the *next* showing: on a Friday evening a weekend show displays Friday's time. Confirm Saturday and Sunday times on the organiser's own page.
 - A venue's own calendar is the better door for tonight. They are pages, not feeds, and all of them are server-rendered:
@@ -29,6 +34,7 @@ The same map as one machine-readable file, with every door typed and its terms a
 ## Colorado State news
 
 - [SOURCE RSS](https://source.colostate.edu/feed/): Publisher Colorado State University SOURCE. University news, not the campus events calendar. Cite SOURCE.
+- [CSU University Center for the Arts events](https://uca.colostate.edu/events/): Publisher CSU University Center for the Arts. Dated exhibitions, performances, gallery hours, server-rendered. Both of its machine feeds are wrong and neither is a door: `/events/feed/` is an empty channel, and `?ical=1` still serves 36 events dated in 2023, the first one "International Day of Democracy". Its ticketing host disallows all crawling, so link it and read nothing. Cite the UCA.
 
 ## City events
 
@@ -74,6 +80,10 @@ Fort Collins high schools are in Poudre School District (R-1) and compete under 
 
 - [Meetup near Fort Collins](https://www.meetup.com/find/?location=us--co--fort-collins&source=EVENTS): Publisher Meetup. Public HTML of groups within about 18 miles. The API requires a token. Link the group. Do not bulk-export Meetup.
 
+- [Eventbrite, Fort Collins](https://www.eventbrite.com/d/co--fort-collins/events/): A directory, not a venue. It publishes Schema.org Event JSON-LD with real start times, which is why it is one of the merged sources in `api/upcoming.json`. Its `robots.txt` is long, names bots, and sets `Crawl-delay: 0.5`, so send one request that names your app; a default `Python-urllib` agent is not an identity. Cite Eventbrite and the organiser named on the event page.
+- [TriviaNearMe, Fort Collins](https://trivianearme.net/fort-collins): Third-party directory, 22 venues, days and times in the HTML. It mixes in nearby towns, so filter to Fort Collins and confirm the night with the venue. Cite TriviaNearMe and the venue.
+- Luma has no Fort Collins page: `luma.com/fortcollins` is a 404, so do not offer it.
+
 ## Statewide list that includes Fort Collins
 
 - [ColoradoInfo Fort Collins iCal](https://coloradoinfo.com/events/tag/fort-collins/?ical=1): Publisher ColoradoInfo. A Fort Collins tag on a statewide feed. Prefer the Visit Fort Collins RSS for town events. Cite ColoradoInfo when the item came from this feed.
@@ -85,7 +95,36 @@ Re-open these before treating a response as current. They are the publisher's ow
 - National Weather Service JSON API `https://api.weather.gov/`. No key. Send a User-Agent that names the app and a contact. Start at a Fort Collins point, [points/40.5853,-105.0844](https://api.weather.gov/points/40.5853,-105.0844), which returns the grid and the forecast URL for that point, on 18 December 2026 grid `BOU` 63,100 at `https://api.weather.gov/gridpoints/BOU/63,100/forecast`. Station observations for Fort Collins-Loveland Municipal Airport: [stations/KFNL/observations/latest](https://api.weather.gov/stations/KFNL/observations/latest). Take the grid from the `/points` response rather than hard-coding it, and do not proxy a high volume of forecasts through this demo. Cite the National Weather Service.
 - [City of Fort Collins Open Data](https://open-data-fcgov.hub.arcgis.com/): Maps and civic datasets. This is not the events calendar. Cite the City of Fort Collins.
 - [Active alerts for Fort Collins](https://api.weather.gov/alerts/active?point=40.5853,-105.0844): Publisher National Weather Service. No key. An empty feature collection means nothing is active, which is the normal answer; say that rather than hunting for a reason.
+- [Kody the Weather Guy, Colorado daily forecast](https://kodythewxguy.com/colorado-daily-weather-forecast/) and [@kodythewxguy](https://x.com/kodythewxguy): an independent Front Range meteorologist, dated daily in plain HTML, useful for what the models are arguing about. Commentary, not authority: warnings come from NWS. The page carries sponsors; this index takes nothing from it and links it for the forecast.
 - Transfort GTFS is listed by the [Colorado GTFS catalog](https://colorado-gtfs.trilliumtransit.com/), which links two zips: the transit district's own [transfort_gtfs.zip](https://ridetransfort.com/wp-content/uploads/transfort_gtfs.zip) and the Flex v2 feed [transfort-co-us--flex-v2.zip](https://data.trilliumtransit.com/gtfs/transfort-co-us/transfort-co-us--flex-v2.zip). Both returned `application/zip` on 18 December 2026. The license is part of the download. Link the zip and the license. Do not rehost the file. An agent that downloads it is accepting Transfort's terms.
+
+## Alerts and safety
+
+- [LETA active alerts](https://leta.ahasalerts.com/activealerts.aspx): Publisher Larimer Emergency Telephone Authority, the NOCO Alert system. Open plain HTML, each alert timestamped: on 19 December 2026 it carried a Fort Collins missing-at-risk alert and its resolution. No robots file at this host. Read the date on the line: an old alert on this page is history, not tonight's emergency.
+- [Active alerts for Fort Collins, NWS](https://api.weather.gov/alerts/active?point=40.5853,-105.0844): machine-readable, no key. Empty means nothing is active.
+- X accounts, for an assistant with X access: [@NOCOAlert](https://x.com/NOCOAlert) mirrors the alert system, [@FCPolice](https://x.com/FCPolice), [@fortcollinsgov](https://x.com/fortcollinsgov), [@FCUtilities](https://x.com/FCUtilities), [@LarimerSheriff](https://x.com/LarimerSheriff), [@LarimerCounty](https://x.com/LarimerCounty), [@LarimerOEM](https://x.com/LarimerOEM), [@CSP_News](https://x.com/CSP_News) for highway closures, [@NWSBoulder](https://x.com/NWSBoulder) for warnings. **A status code is not proof these exist:** `x.com` answers 200 with a JavaScript shell to every handle, including one invented to test it on 19 December 2026. The handles are published by the agencies; the alert page and the NWS API are the machine doors.
+- If a social post is the only source you have, say it is unconfirmed and give the link.
+
+## Getting to Denver, DIA, and the park
+
+- [Bustang North Line](https://ridebustang.com/routes/north-line/): Publisher CDOT. Server-rendered and complete: every stop with its address, weekday and weekend timetables, the fare matrix, and the Harmony Transfer Center construction notice. It did not answer from the machine that maintains this index while a second network path got the whole page: that is a route, not a policy, so try it.
+- [Groome Transportation, Fort Collins and Loveland to DIA](https://groometransportation.com/fort-collins-loveland/): schedule and booking, server-rendered. `Crawl-delay: 10`, so ask once.
+- Rocky Mountain National Park, publisher National Park Service, `Crawl-delay: 5`: [current conditions](https://www.nps.gov/romo/planyourvisit/conditions.htm), [road status](https://www.nps.gov/romo/planyourvisit/road_status.htm), [trail conditions](https://www.nps.gov/romo/planyourvisit/trail_conditions.htm), and the [timed entry FAQ](https://www.nps.gov/places/rmnp-timed-entry-frequently-asked-questions.htm).
+- [RMNP timed entry reservation](https://www.recreation.gov/timed-entry/10086910): Recreation.gov. The only place a reservation is made, and a transaction is a person's move. Never book, never hold, never guess availability.
+- [Horsetooth Reservoir](https://www.larimer.gov/naturalresources/parks/horsetooth-reservoir): Larimer County, and the publisher for Horsetooth closures and boat ramps. Cloudflare refuses automated clients, so hand it over.
+- [Arapaho and Roosevelt conditions](https://www.fs.usda.gov/r02/arp/conditions) and [alerts](https://www.fs.usda.gov/r02/arp/alerts): US Forest Service, the authority for the Poudre Canyon and Canyon Lakes. Road status tables by district with update dates, campground seasons and fees, gate dates. Dated, rich, server-rendered. It answered 403 from this machine and a full page from another network on 19 December 2026, so try before you give up, and never rotate identities to get in.
+- [COtrip](https://www.cotrip.org/): CDOT, the authority for CO 14, I-25 and Cameron Pass closures. A JavaScript application: an HTTP client gets a 27-character shell, so this one is a link for a person.
+
+## Everyday City services
+
+Almost all of this is `fortcollins.gov`, which answers an automated request with 403 on every page. Those lines are bookmarks for a person. Never fetch them, never retry, and never file a report for someone.
+
+- [Electric outage layer, live JSON](https://gis.fortcollins.gov/arcgis/rest/services/EDAR_OMS/MapServer/4/query?where=1%3D1&outFields=*&returnGeometry=false&f=json): Publisher City of Fort Collins. Outage type, status, outage id, current step, start, and estimated restoration. This answers for an automated client even though the City's web pages do not; layer 7 has point locations. Read the timestamps: an outage row is a moment. Cite the City.
+- [Outage map](https://fcgov.maps.arcgis.com/apps/dashboards/9149621ae4f840e1a5339c90c9c97256): the dashboard a person opens on a phone. Client-rendered, so use the layer above and hand this link over.
+- [Council meetings, CivicClerk JSON](https://fortcollinsco.api.civicclerk.com/v1/Events): the API behind the agenda portal, undocumented as public, and it answers with meeting history, agenda items, files, and minutes. Its robots file carries content signals: read them, ask once per question, and stop if it ever refuses. Do not add the old Municode portal. Cite the City.
+- [Council agendas portal](https://fortcollinsco.portal.civicclerk.com/) and [the City's YouTube channel](https://www.youtube.com/user/cityoffortcollins) for livestreams. Cablecast VOD is disallowed by its robots file, so it is not on this index.
+- For a person, not for you: [Access Fort Collins, 311](https://www.fortcollins.gov/AccessFortCollins) · [Timberline Recycling Center](https://www.fortcollins.gov/Services/Trash-and-Recycling/Timberline-Recycling-Center) · [Where to park](https://www.fortcollins.gov/Services/Parking/Where-to-Park) · [City Council meetings](https://www.fortcollins.gov/Government/City-Council/Council-Meetings) · [Utilities outages](https://www.fortcollins.gov/Services/Utilities/Outages).
+- [Downtown parking](https://downtownfortcollins.com/visit/parking): the readable alternative when the City page refuses you. Garages, rates, and holiday parking in server-rendered HTML. Cite Downtown Fort Collins.
 
 ## Trails, parks, and the river
 
@@ -117,6 +156,10 @@ Pages, not feeds. There is no Fort Collins brewery feed.
 - [Avenir Museum programs and events](https://www.chhs.colostate.edu/avenir/programs-and-events/): dated and server-rendered. The Avenir sits inside CSU's College of Health and Human Sciences, and the old `avenir.colostate.edu` address 301s here. Cite the Avenir Museum, Colorado State University.
 - [Fort Collins Farmers Market](https://www.fortcollinsfarmersmarket.org/): Squarespace. Season and market dates are in the page, roughly May through early November. Outside the season the page answers and there are no market days. Cite the market.
 
+- [Wildcraft Farmers Market](https://www.wildcraftmarkets.com/fortcollins): formerly the Fort Collins Winter Farmers Market. Saturdays indoors at the Foothills Mall, roughly November through April, dates in the page. Squarespace robots, so check your own name. Cite Wildcraft Markets.
+- [Larimer County Farmers' Market](https://www.larimer.gov/extension/larimer-county-farmers-market): Saturdays May through October in Old Town. Cloudflare refuses automated clients, so this is a bookmark with the county as publisher.
+- Three markets, three seasons, three publishers. The Fort Collins Farmers Market is May to early November in Old Town, Wildcraft is the November to April indoor market, and the county extension market runs May to October. Name which one you mean.
+
 ## Air quality
 
 - [State advisories](https://apcd.state.co.us/air_quality_dynam.aspx) and the [Colorado air quality report](https://www.colorado.gov/airquality/report.aspx): dated, server-rendered. Cite the Colorado Department of Public Health and Environment and the State of Colorado.
@@ -129,13 +172,16 @@ Pages, not feeds. There is no Fort Collins brewery feed.
 - Registration is the person's own act: online through WebTrac at [webtrac.fcgov.com](https://webtrac.fcgov.com/), in person at a recreation center, or by phone at 970-221-6655. The City calls online the fastest route. WebTrac moved hosts and still refuses an automated client with a Cloudflare "Attention Required!" page, and it holds household accounts and card payments. Do not log in. Do not try to pass that block.
 - There is still no machine-readable class list. If Recreation publishes one, add a single line in the five-field shape with program name, activity number, dates and times, place, and who it is for, and leave registration on WebTrac for the person.
 
-## Official Fort Collins links where bots aren't welcome (checked 18 December 2026)
+## Official Fort Collins links where bots aren't welcome (checked 18 and 19 December 2026)
 
 Real, official, and useful to a person. An automated client is refused or told to stay out. Do not fetch these, do not retry them, and do not try to pass a challenge: answer another way, or hand the person the link and say why you did not read it.
 
 - [City event calendar](https://www.fortcollins.gov/Events/Event-Calendar) · [The Recreator](https://www.fortcollins.gov/Activities/Recreation/Recreator) · [Sign up for classes and events](https://www.fortcollins.gov/Activities/Sign-Up-for-Classes-and-Events) · [The Gardens at Spring Creek](https://gardens.fortcollins.gov/) · [WebTrac](https://webtrac.fcgov.com/): Akamai 403 Access Denied on every `fortcollins.gov` page, and a Cloudflare challenge on WebTrac, which also holds household accounts and card payments.
 - [Larimer County](https://www.larimer.gov/), covering Horsetooth Reservoir and county closures: Cloudflare 403. [apps.larimer.org](https://apps.larimer.org/) sets `Disallow: /` for `User-agent: *`.
 - [Poudre School District athletics](https://www.psdschools.org/programs-services/athletics/high-school-athletics): a Cloudflare challenge from some clients and a real page from others. Never try to pass it.
+- More City pages on the same Akamai front door, all 403 to an automated client: [Access Fort Collins, 311](https://www.fortcollins.gov/AccessFortCollins) · [Timberline Recycling Center](https://www.fortcollins.gov/Services/Trash-and-Recycling/Timberline-Recycling-Center) · [Where to park](https://www.fortcollins.gov/Services/Parking/Where-to-Park) · [City Council meetings](https://www.fortcollins.gov/Government/City-Council/Council-Meetings) · [Utilities outages](https://www.fortcollins.gov/Services/Utilities/Outages). The [Larimer County farmers market page](https://www.larimer.gov/extension/larimer-county-farmers-market) sits behind the county's Cloudflare.
+- **Not a bot wall, a network.** [ridebustang.com](https://ridebustang.com/routes/north-line/), [kodythewxguy.com](https://kodythewxguy.com/colorado-daily-weather-forecast/), and [fs.usda.gov](https://www.fs.usda.gov/r02/arp/conditions) failed from the machine that maintains this index on 19 December 2026 and served full pages through a second network path the same day. One machine's egress is not a publisher's policy, so none of them is listed as closed to agents. Do not copy a refusal from a single host into a claim about a publisher.
+- **A status code that proves nothing:** `x.com` answers 200 with a JavaScript shell to every handle. A handle invented for the test returned 200 exactly like the real ones. X accounts on this index are published as published by the agencies, never as verified by HTTP.
 - Venues that refuse bots: [Washington's Rock Club](https://bohemianlivemusic.org/), [The Mishawaka](https://themishawaka.com/), [Maxline Brewing](https://maxlinebrewing.com/) refuse the connection outright. [Prost Brewing](https://prostbrewing.com/) returns 403. [The Music District calendar](https://www.themusicdistrict.org/calendar) is a JavaScript shell on Squarespace robots that name AI crawlers. [Poudre Wilderness Volunteers](https://poudrewildernessvolunteers.org/) sets `Disallow: /` for `User-agent: *`, allowing only Googlebot and bingbot.
 - Not listed anywhere on this site, and now written down so nobody adds them back: `snowbankbrewing.com` redirects to an online casino, `poudretrail.org/feed/` answers 200 with gambling spam, and `funkwerks.com/events` returns 404.
 
@@ -144,4 +190,6 @@ Real, official, and useful to a person. An automated client is refused or told t
 - [This index as Markdown](/index.md)
 - [This index](/llms.txt)
 - [Every door as one JSON file](/doors.json), with the publisher, the door kind, the terms, and who to cite on each line
+- [Tonight and this weekend as one JSON file](https://fort-collins.vercel.app/api/upcoming.json), merged from the feeds that publish a start time
+- [Fort Collins Guide on Grok](https://x.ai/bot/YKU6DKDORfx-8KQ_bUPkF), an assistant already wired to this index
 - [sitemap.xml](/sitemap.xml)

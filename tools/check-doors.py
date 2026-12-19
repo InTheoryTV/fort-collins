@@ -115,6 +115,17 @@ BOT_WALL_SUFFIXES = (
 def is_wall_host(host):
     return any(host == s or host.endswith("." + s) for s in BOT_WALL_SUFFIXES)
 
+# Hosts that do not answer from this machine but answered fully through another
+# network path on 19 December 2026: Bustang and a weather site closed the
+# connection, fs.usda.gov returned 403 here and a whole page elsewhere. One
+# machine's egress is not a publisher's policy, so these are reported and not
+# failed, and they must never be published as "blocked to bots".
+NETWORK_UNREACHABLE = ("ridebustang.com", "kodythewxguy.com", "fs.usda.gov")
+
+
+def is_local_egress_host(host):
+    return any(host == s or host.endswith("." + s) for s in NETWORK_UNREACHABLE)
+
 # A 200 that is really an error page, matched against <title>, case-insensitively.
 SOFT_404_TITLES = (
     "not found",
@@ -162,7 +173,7 @@ def candidate_urls():
     return urls
 
 
-def fetch(url, timeout=45):
+def fetch(url, timeout=45, cap=65_536):
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     if url in POST_ONLY:
         req.method = "POST"
@@ -175,7 +186,7 @@ def fetch(url, timeout=45):
             # Read a head, not the whole body. The Poudre Libraries RSS is
             # over 4 MB and takes about 20 s to stream, which is a slow door,
             # not a dead one.
-            body = resp.read(65_536)
+            body = resp.read(cap)
             return {
                 "status": resp.status,
                 "ctype": (resp.headers.get("Content-Type") or "").lower(),
@@ -207,6 +218,9 @@ def classify(url, result):
     host = urlparse(url).hostname or ""
     status = result["status"]
     title = title_of(result["body"]) if result["body"] else ""
+
+    if is_local_egress_host(host) and (status == 0 or status in (401, 403, 405, 429, 503)):
+        return "skip", f"no answer from this machine ({result.get('error') or status}); verified by hand through another network path"
 
     def is_wall():
         return (
@@ -252,6 +266,10 @@ def classify(url, result):
 def check(url):
     result = fetch(url)
     verdict, detail = classify(url, result)
+    if verdict == "soft" and "no <title>" in detail:
+        # A head-sized read is not the document. YouTube and Squarespace put the
+        # <title> past 64 KB, and a title we never read is not a missing page.
+        verdict, detail = classify(url, fetch(url, cap=2_000_000))
     if verdict in ("dead", "soft"):
         retry = fetch(url)  # one retry; a shared front door flakes often
         verdict2, detail2 = classify(url, retry)
@@ -287,6 +305,39 @@ def compare_live():
     return problems
 
 
+def check_endpoint():
+    """The merged events endpoint is a promise, so test the promise."""
+    from urllib.parse import urlparse
+
+    problems = []
+    url = f"{SELF_ORIGIN}/api/upcoming.json"
+    result = fetch(url)
+    if result["status"] != 200:
+        return [f"api/upcoming.json: HTTP {result['status']}"]
+    try:
+        payload = json.loads(result["body"].decode("utf-8"))
+    except Exception as exc:
+        return [f"api/upcoming.json: not JSON ({exc})"]
+    for key in ("updatedAt", "timezone", "sources", "events", "undatedPointers", "skippedSources"):
+        if key not in payload:
+            problems.append(f"api/upcoming.json: missing {key}")
+    if payload.get("timezone") != "America/Denver":
+        problems.append(f"api/upcoming.json: timezone is {payload.get('timezone')}")
+    events = payload.get("events") or []
+    if not events:
+        problems.append("api/upcoming.json: no dated events; every dated source failed")
+    admin = [e for e in events + (payload.get("undatedPointers") or []) if re.search(r"(^|//)admin\.|\.admin\.|localhost", e.get("url") or "")]
+    if admin:
+        problems.append(f"api/upcoming.json: {len(admin)} back-office URLs leaked into item links")
+    bad = [e for e in events if not (e.get("start") and e.get("url") and e.get("publisher"))]
+    if bad:
+        problems.append(f"api/upcoming.json: {len(bad)} dated items missing start, url, or publisher")
+    ok_sources = [s["id"] for s in payload.get("sources", []) if s.get("included")]
+    if len(ok_sources) < 3:
+        problems.append(f"api/upcoming.json: only {len(ok_sources)} sources answered: {ok_sources}")
+    return problems
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--live", action="store_true", help="also compare the deployed site")
@@ -305,7 +356,7 @@ def main():
     with ThreadPoolExecutor(max_workers=8) as pool:
         results = sorted(pool.map(check, urls), key=lambda r: order[r[0]])
 
-    buckets = {"ok": [], "flaked": [], "wall": [], "soft": [], "dead": []}
+    buckets = {"ok": [], "flaked": [], "wall": [], "soft": [], "dead": [], "skip": []}
     for url, verdict, detail in results:
         buckets[verdict].append((url, detail))
 
@@ -316,18 +367,21 @@ def main():
         print(f"  ~      {url}  [{detail}]")
     for url, detail in buckets["wall"]:
         print(f"  WALL  {url}  [{detail}]  <- automated request refused; people still get in")
+    for url, detail in buckets["skip"]:
+        print(f"  SKIP  {url}  [{detail}]")
     for url, detail in buckets["soft"]:
         print(f"  SOFT  {url}  [{detail}]")
     for url, detail in buckets["dead"]:
         print(f"  DEAD  {url}  [{detail}]  <- from {', '.join(sorted(urls[url]))}")
 
-    live_problems = compare_live() if args.live else []
+    live_problems = (compare_live() + check_endpoint()) if args.live else []
     for problem in live_problems:
         print(f"  LIVE  {problem}")
 
     print(
         f"\n{len(urls)} doors checked: {len(buckets['ok'])} ok, "
         f"{len(buckets['flaked'])} flaked, {len(buckets['wall'])} bot-walled, "
+        f"{len(buckets['skip'])} unreachable from here, "
         f"{len(buckets['soft'])} soft-404, {len(buckets['dead'])} dead."
     )
     if buckets["dead"] or buckets["soft"] or live_problems or banned_hits:

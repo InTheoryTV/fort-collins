@@ -10,14 +10,44 @@ Private source for a free TheoryWorks.agency demonstration. The public site is a
 | `/llms.txt` | The map agents should read first. |
 | `/index.md` | The same map as Markdown. |
 | `/doors.json` | Every door as data: publisher, kind, terms, who to cite, and how current the check is. An agent that would rather parse than scrape reads this. |
+| `/api/upcoming.json` | Tonight and this weekend in one fetch, merged from the feeds that publish a start time. Pointers with the publisher's permalink, not a copied calendar. |
+| [Fort Collins Guide on Grok](https://x.ai/bot/YKU6DKDORfx-8KQ_bUPkF) | The ready-to-use assistant built on this index. Link it from `/`, `llms.txt`, and here. |
 | `/robots.txt` | Allows those files. |
 | `/sitemap.xml` | Lists those files. |
 
 `index.md` and `llms.txt` are the same bytes. Change one, copy it over the other.
 
-16 topics, 105 doors. New since the first cut: trails and river data, breweries,
+19 topics, 114 doors, and 145 URLs published. New since the first cut: trails and river data, breweries,
 museums, markets and local news, and air quality. High school now carries one row
 per school with both publishers' pages instead of a door per school per publisher.
+
+## The merged events endpoint
+
+`api/upcoming.mjs` is a Vercel Function, reachable as `/api/upcoming.json`, edge-cached
+an hour with a day of stale-serve. It exists so "what's on tonight" costs one fetch
+instead of four to six doors.
+
+It merges only sources whose own payload carries a start: the Poudre Libraries iCal,
+the Colorado State Athletics iCal, ColoradoInfo's Fort Collins tag, Purpose Brewing's
+Squarespace JSON, and Eventbrite's Schema.org JSON-LD. Everything else is recorded in
+the payload under `skippedSources` with the reason, so a quiet feed is never mistaken
+for an empty town.
+
+Two rules, both earned by checking:
+
+- **A date only when the publisher published one.** Visit Fort Collins' RSS stamps all
+  30 of its items `23:59:59`, which is not a show time, so its items arrive under
+  `undatedPointers` with `dateBasis` saying so. Lincoln Center's RSS and
+  `/wp-json/wp/v2/show` carry the post date, not the performance date, so Lincoln
+  Center is skipped, not guessed.
+- **Nothing behind a bot wall is fetched.** The City calendar stays out. One honest
+  user agent, no retries under a different identity, and any source that fails is
+  named in `sources` for that run.
+
+The `admin.csurams.com` links inside the Rams feed are scrubbed: an item whose URL is
+not the publisher's public site gets the publisher's door. `tools/check-doors.py
+--live` asserts the endpoint answers, has dated items, has three or more sources, and
+has leaked no back-office URL.
 
 ## Bots aren't welcome somewhere
 
@@ -65,6 +95,12 @@ Make one request for the question you were asked.
 https://fort-collins.vercel.app/doors.json is the same map as data,
 with every door typed and its terms attached, if you would rather parse
 it than read the prose.
+
+For "what's on tonight" or "this weekend", open
+https://fort-collins.vercel.app/api/upcoming.json first: one fetch, every
+event that a publisher gave a start time to, each with its own permalink.
+Read its `sources` before you say a feed is quiet, and never give a time
+that item does not carry.
 
 Do not copy their calendar, menu, or scores onto a page of your own.
 Do not invent a price, a score, or an event.

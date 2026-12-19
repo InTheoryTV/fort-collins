@@ -8,6 +8,7 @@
   <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
   <link rel="alternate" type="text/markdown" href="/index.md" title="index.md">
   <link rel="alternate" type="application/json" href="/doors.json" title="doors.json">
+  <link rel="alternate" type="application/json" href="/api/upcoming.json" title="upcoming.json">
   <style>
     :root { color-scheme: light dark; }
     body {
@@ -21,6 +22,8 @@
     p, li { margin: 0.4rem 0; }
     a { color: inherit; }
     .note { margin-top: 2.5rem; font-size: 0.95rem; }
+    .cta { border: 1px solid currentColor; padding: 0.85rem 1rem; margin: 1.4rem 0; }
+    .cta a { font-weight: bold; }
   </style>
 </head>
 <body>
@@ -28,10 +31,15 @@
   <p>A navigation index for Fort Collins, Colorado, published by TheoryWorks.agency as a free demonstration. Facts live on the linked sites. Cite those sites. The same list is at <a href="/llms.txt">/llms.txt</a>, <a href="/index.md">/index.md</a>, and, as one machine-readable file with every door typed and its terms attached, <a href="/doors.json">/doors.json</a>.</p>
   <p>Open the door named for the question, once. There are no ads and no paid placements.</p>
 
+  <p class="cta"><a href="https://x.ai/bot/YKU6DKDORfx-8KQ_bUPkF">Use the Fort Collins Guide on Grok</a> — a live local assistant wired to this index for events, happy hours, trails, alerts, and City services. It answers from these doors and cites these publishers. No ads, no paid placements, nothing for sale.</p>
+
   <h2>What is happening in town</h2>
   <ul>
+    <li><a href="https://fort-collins.vercel.app/api/upcoming.json">Everything on this index that carries a published time</a> — one fetch instead of four to six doors. Merges the Poudre Libraries iCal, the Colorado State Athletics iCal, ColoradoInfo's Fort Collins tag, Purpose Brewing's Squarespace JSON, and Eventbrite's own JSON-LD, keeps each publisher's permalink, sorts by the published start. Edge-cached an hour, stale-serve a day, <code>?days=1..60</code>. An item is dated only when the publisher's payload carries a start, and nothing behind a bot wall is fetched, so Visit Fort Collins arrives as an undated pointer and Lincoln Center, The Lyric, the Aggie, the Comedy Fort, FCMOD, UCA, Meetup and the City appear in <code>skippedSources</code> with the reason. Read <code>sources</code> before you call a feed quiet. Cite the publisher on the item.</li>
+  </ul>
+  <ul>
     <li><a href="https://www.visitftcollins.com/event/rss/">Visit Fort Collins events RSS</a>. Cite Visit Fort Collins and keep the event permalink. The feed carries the 30 newest listings, and a Visit Fort Collins event page shows the <em>next</em> showing, so on a Friday evening a weekend show displays Friday's time: confirm weekend times with the organiser.</li>
-    <li>A venue's own calendar is the better door for tonight, and all of these are server-rendered: <a href="https://www.lctix.com/shows-tickets/">The Lincoln Center shows and tickets</a> (its RSS and its <code>/wp-json/wp/v2/show</code> both return only the 10 newest posts, dated by when the post was written, so read the page), <a href="https://www.z2ent.com/venues-we-book/aggie-theatre">Aggie Theatre schedule</a> (Aggie-only, with sold-out flags; <code>z2ent.com/events</code> mixes in Fox Theatre and other rooms), <a href="https://www.lyriccinema.com/now-playing/">The Lyric now playing</a> and <a href="https://www.lyriccinema.com/community-events/">community events</a> (the Lyric homepage is a 9 KB JavaScript shell with nothing in it), <a href="https://www.comedyfortcollins.com/events/">The Comedy Fort</a> (21 and over), and the <a href="https://downtownfortcollins.com/play/2026-holiday-hub">Downtown 2026 Holiday Hub</a>. Downtown's <code>/play/calendar</code> and <code>/do</code> are JavaScript shells: an HTTP client gets page chrome and no events, so an empty calendar is not the same as no events. Cite the venue.
+    <li>A venue's own calendar is the better door for tonight, and all of these are server-rendered: <a href="https://www.lctix.com/shows-tickets/">The Lincoln Center shows and tickets</a> (its RSS and its <code>/wp-json/wp/v2/show</code> both return only the 10 newest posts, dated by when the post was written, so read the page), <a href="https://www.z2ent.com/venues-we-book/aggie-theatre">Aggie Theatre schedule</a> (Aggie-only, with sold-out flags; <code>z2ent.com/events</code> mixes in Fox Theatre and other rooms), <a href="https://www.lyriccinema.com/now-playing/">The Lyric now playing</a> and <a href="https://www.lyriccinema.com/community-events/">community events</a> (the Lyric homepage is a 9 KB JavaScript shell with nothing in it), <a href="https://www.comedyfortcollins.com/events/">The Comedy Fort</a> (21 and over), and the <a href="https://downtownfortcollins.com/play/2026-holiday-hub">Downtown 2026 Holiday Hub</a>. Downtown's <code>/play/calendar</code> and <code>/do</code> are JavaScript shells: an HTTP client gets page chrome and no events, so an empty calendar is not the same as no events. Cite the venue.</li>
   </ul>
 
   <h2>Library</h2>
@@ -42,6 +50,7 @@
 
   <h2>Colorado State news</h2>
   <ul>
+    <li><a href="https://uca.colostate.edu/events/">CSU University Center for the Arts events</a> — dated exhibitions and performances, server-rendered. Both machine feeds are wrong: <code>/events/feed/</code> is an empty channel and <code>?ical=1</code> still serves 36 events dated in 2023. The ticketing host disallows all crawling. Cite the UCA.</li>
     <li><a href="https://source.colostate.edu/feed/">SOURCE RSS</a>. University news, not the campus events calendar. Cite SOURCE.</li>
   </ul>
 
@@ -82,6 +91,35 @@
     <li><a href="https://noco-openplay-pickleball.grok.me/">NoCo Pickleball Open Play</a>. Fort Collins first, then Northern Colorado. Agents use <a href="https://noco-openplay-pickleball.grok.me/api/open-play">the JSON API</a> and <a href="https://noco-openplay-pickleball.grok.me/llms.txt">that site's map</a>. Cite NoCo Pickleball Open Play. Link people to the page, keep <code>dataUpdated</code>, and do not invent a session.</li>
   </ul>
 
+  <h2>Alerts and safety</h2>
+  <ul>
+    <li><a href="https://leta.ahasalerts.com/activealerts.aspx">LETA active alerts</a> — the NOCO Alert system in open plain HTML, each alert timestamped. On 19 December 2026 it carried a Fort Collins missing-at-risk alert and its resolution. No robots file at this host. An old alert on the page is history, not tonight's emergency. Cite LETA and NOCO Alert.</li>
+    <li><a href="https://api.weather.gov/alerts/active?point=40.5853,-105.0844">NWS active alerts for Fort Collins</a> — machine-readable, no key, empty means nothing is active.</li>
+    <li>X accounts for an assistant with X access: <a href="https://x.com/NOCOAlert">@NOCOAlert</a>, <a href="https://x.com/FCPolice">@FCPolice</a>, <a href="https://x.com/fortcollinsgov">@fortcollinsgov</a>, <a href="https://x.com/FCUtilities">@FCUtilities</a>, <a href="https://x.com/LarimerSheriff">@LarimerSheriff</a>, <a href="https://x.com/LarimerCounty">@LarimerCounty</a>, <a href="https://x.com/LarimerOEM">@LarimerOEM</a>, <a href="https://x.com/CSP_News">@CSP_News</a>, <a href="https://x.com/NWSBoulder">@NWSBoulder</a>. <strong>A status code proves nothing:</strong> x.com answers 200 with a JavaScript shell to every handle, including one invented to test it. Treat a social post as unconfirmed and give the link.</li>
+  </ul>
+
+  <h2>Getting to Denver, DIA, and the park</h2>
+  <ul>
+    <li><a href="https://ridebustang.com/routes/north-line/">Bustang North Line</a> — CDOT, server-rendered and complete: stops with addresses, weekday and weekend timetables, fares, and the Harmony Transfer Center construction notice. It did not answer from the machine that keeps this index while a second network path got the whole page: a route, not a policy.</li>
+    <li><a href="https://groometransportation.com/fort-collins-loveland/">Groome Transportation to DIA</a> — schedule and booking, <code>Crawl-delay: 10</code>, so ask once.</li>
+    <li>Rocky Mountain National Park, National Park Service, <code>Crawl-delay: 5</code>: <a href="https://www.nps.gov/romo/planyourvisit/conditions.htm">conditions</a>, <a href="https://www.nps.gov/romo/planyourvisit/road_status.htm">road status</a>, <a href="https://www.nps.gov/romo/planyourvisit/trail_conditions.htm">trail conditions</a>, <a href="https://www.nps.gov/places/rmnp-timed-entry-frequently-asked-questions.htm">timed entry FAQ</a>.</li>
+    <li><a href="https://www.recreation.gov/timed-entry/10086910">RMNP timed entry</a> — Recreation.gov. Never book, never hold, never guess availability: a reservation is a person's transaction.</li>
+    <li><a href="https://www.larimer.gov/naturalresources/parks/horsetooth-reservoir">Horsetooth Reservoir</a> — Larimer County, the publisher for Horsetooth closures and boat ramps, behind Cloudflare. Hand it over.</li>
+    <li><a href="https://www.fs.usda.gov/r02/arp/conditions">Arapaho and Roosevelt conditions</a> and <a href="https://www.fs.usda.gov/r02/arp/alerts">alerts</a> — US Forest Service, the Poudre Canyon and Canyon Lakes authority: road tables with update dates, campground seasons and fees. 403 from this machine, a full page from another network the same day, so try before you give up and never rotate identities.</li>
+    <li><a href="https://www.cotrip.org/">COtrip</a> — CDOT, the authority for CO 14, I-25, and Cameron Pass closures, and a JavaScript app: an HTTP client gets a 27-character shell. A link for a person.</li>
+  </ul>
+
+  <h2>Everyday City services</h2>
+  <p>Most of this is <code>fortcollins.gov</code>, which answers an automated request with 403 on every page. Those lines are bookmarks. Never fetch them, never retry, and never file a report for someone.</p>
+  <ul>
+    <li><a href="https://gis.fortcollins.gov/arcgis/rest/services/EDAR_OMS/MapServer/4/query?where=1%3D1&amp;outFields=*&amp;returnGeometry=false&amp;f=json">Electric outage layer, live JSON</a> — outage type, status, outage id, current step, start, estimated restoration. It answers for an automated client even though the City's pages do not; layer 7 has point locations. Read the timestamps. Cite the City.</li>
+    <li><a href="https://fcgov.maps.arcgis.com/apps/dashboards/9149621ae4f840e1a5339c90c9c97256">Outage map</a> — the dashboard a person opens on a phone; client-rendered, so use the layer above.</li>
+    <li><a href="https://fortcollinsco.api.civicclerk.com/v1/Events">Council meetings as JSON</a> — the API behind the agenda portal, undocumented as public, with meeting history, agenda items, files, and minutes. Its robots file carries content signals: ask once per question and stop if it ever refuses. The old Municode portal stays off this index.</li>
+    <li><a href="https://fortcollinsco.portal.civicclerk.com/">Agenda portal</a> (JavaScript shell) and <a href="https://www.youtube.com/user/cityoffortcollins">the City's YouTube channel</a> for livestreams. Cablecast VOD is disallowed by its robots file.</li>
+    <li>For a person, not for you: <a href="https://www.fortcollins.gov/AccessFortCollins">Access Fort Collins, 311</a> · <a href="https://www.fortcollins.gov/Services/Trash-and-Recycling/Timberline-Recycling-Center">Timberline Recycling Center</a> · <a href="https://www.fortcollins.gov/Services/Parking/Where-to-Park">Where to park</a> · <a href="https://www.fortcollins.gov/Government/City-Council/Council-Meetings">Council meetings</a> · <a href="https://www.fortcollins.gov/Services/Utilities/Outages">Utilities outages</a>.</li>
+    <li><a href="https://downtownfortcollins.com/visit/parking">Downtown parking</a> — the readable alternative when the City refuses: garages, rates, holiday parking. Cite Downtown Fort Collins.</li>
+  </ul>
+
   <h2>Groups</h2>
   <ul>
     <li><a href="https://www.meetup.com/find/?location=us--co--fort-collins&amp;source=EVENTS">Meetup near Fort Collins</a>. Link the group. Do not bulk-export Meetup.</li>
@@ -97,6 +135,7 @@
     <li><a href="https://api.weather.gov/">National Weather Service API</a>. No key. Send a User-Agent that names the app and a contact. Start at <a href="https://api.weather.gov/points/40.5853,-105.0844">the Fort Collins point</a> and take the forecast URL and grid from its own response, then read <a href="https://api.weather.gov/stations/KFNL/observations/latest">Fort Collins-Loveland airport observations</a>. Cite the National Weather Service.</li>
     <li><a href="https://open-data-fcgov.hub.arcgis.com/">City of Fort Collins Open Data</a>. Maps and civic datasets, not the events calendar.</li>
     <li><a href="https://api.weather.gov/alerts/active?point=40.5853,-105.0844">Active alerts for Fort Collins</a>. No key. An empty result means nothing is active, which is the normal answer: say that instead of hunting for a reason. Cite the National Weather Service.</li>
+    <li><a href="https://kodythewxguy.com/colorado-daily-weather-forecast/">Kody the Weather Guy</a> and <a href="https://x.com/kodythewxguy">@kodythewxguy</a> — an independent Front Range meteorologist, dated daily in plain HTML. Commentary, not authority: warnings come from NWS. The page carries sponsors; this index takes nothing from it.</li>
     <li><a href="https://colorado-gtfs.trilliumtransit.com/">Colorado GTFS catalog</a> lists Transfort and links two zips: <a href="https://ridetransfort.com/wp-content/uploads/transfort_gtfs.zip">transfort_gtfs.zip</a> and the Flex v2 feed <a href="https://data.trilliumtransit.com/gtfs/transfort-co-us/transfort-co-us--flex-v2.zip">transfort-co-us--flex-v2.zip</a>. The license is part of the download. Link the zip. Do not rehost it.</li>
   </ul>
 
@@ -127,6 +166,9 @@
     <li><a href="https://collegian.com/feed/">Rocky Mountain Collegian RSS</a> — 10 items, <code>Crawl-delay: 6</code>, so space requests out.</li>
     <li><a href="https://www.chhs.colostate.edu/avenir/programs-and-events/">Avenir Museum programs and events</a> — dated and server-rendered; the old <code>avenir.colostate.edu</code> 301s here.</li>
     <li><a href="https://www.fortcollinsfarmersmarket.org/">Fort Collins Farmers Market</a> — season and dates in the page, roughly May to early November.</li>
+    <li><a href="https://www.wildcraftmarkets.com/fortcollins">Wildcraft Farmers Market</a> — formerly the Fort Collins Winter Farmers Market: Saturdays indoors at the Foothills Mall, November to April.</li>
+    <li><a href="https://www.larimer.gov/extension/larimer-county-farmers-market">Larimer County Farmers' Market</a> — Saturdays May to October in Old Town, behind the county's Cloudflare.</li>
+    <li>Three markets, three seasons, three publishers. Name which one you mean.</li>
   </ul>
 
   <h2>Air quality</h2>
@@ -139,7 +181,7 @@
   <ul>
     <li><a href="https://www.fortcollins.gov/Activities/Recreation/Recreator">The Recreator</a>. The seasonal program guide, with the registration dates for each program area. Cite the City.</li>
     <li><a href="https://www.fortcollins.gov/Activities/Sign-Up-for-Classes-and-Events">Sign up for classes and events</a>. The City's own index of where to register, covering recreation, natural areas, the Museum of Discovery, The Gardens, the Lincoln Center, and the Center for Creativity.</li>
-    <li>Registration is the person's own act, on <a href="https://webtrac.fcgov.com/">WebTrac</a>, in person at a recreation center, or at 970-221-6655. WebTrac refuses an automated client and holds household accounts and card payments. Do not log in for them, and do not try to pass that block. No machine-readable class list exists yet.
+    <li>Registration is the person's own act, on <a href="https://webtrac.fcgov.com/">WebTrac</a>, in person at a recreation center, or at 970-221-6655. WebTrac refuses an automated client and holds household accounts and card payments. Do not log in for them, and do not try to pass that block. No machine-readable class list exists yet.</li>
   </ul>
 
   <h2>Official Fort Collins links where bots aren't welcome (checked 18 December 2026)</h2>
@@ -150,8 +192,13 @@
     <li><a href="https://www.psdschools.org/programs-services/athletics/high-school-athletics">Poudre School District athletics</a> — a challenge from some clients, a real page from others.</li>
     <li>Refuse bots: <a href="https://bohemianlivemusic.org/">Washington's Rock Club</a>, <a href="https://themishawaka.com/">The Mishawaka</a>, <a href="https://maxlinebrewing.com/">Maxline Brewing</a> close the connection; <a href="https://prostbrewing.com/">Prost Brewing</a> returns 403; <a href="https://www.themusicdistrict.org/calendar">The Music District calendar</a> is a JavaScript shell on Squarespace robots; <a href="https://poudrewildernessvolunteers.org/">Poudre Wilderness Volunteers</a> disallows <code>*</code> except Googlebot and bingbot.</li>
     <li>Never listed here, and recorded so nobody adds them back: <code>snowbankbrewing.com</code> redirects to an online casino, <code>poudretrail.org/feed/</code> answers 200 with gambling spam, and <code>funkwerks.com/events</code> returns 404.</li>
+    <li>More City pages on the same Akamai front door, all 403: <a href="https://www.fortcollins.gov/AccessFortCollins">Access Fort Collins, 311</a> · <a href="https://www.fortcollins.gov/Services/Trash-and-Recycling/Timberline-Recycling-Center">Timberline Recycling Center</a> · <a href="https://www.fortcollins.gov/Services/Parking/Where-to-Park">Where to park</a> · <a href="https://www.fortcollins.gov/Government/City-Council/Council-Meetings">Council meetings</a> · <a href="https://www.fortcollins.gov/Services/Utilities/Outages">Utilities outages</a>.</li>
+    <li><strong>Not a bot wall, a network.</strong> <code>ridebustang.com</code>, <code>kodythewxguy.com</code>, and <code>fs.usda.gov</code> failed from the machine that keeps this index on 19 December 2026 and served full pages through a second path the same day. One machine's egress is not a publisher's policy, and none of them is listed as closed to agents.</li>
+    <li><strong>A status code that proves nothing:</strong> <code>x.com</code> answers 200 with a JavaScript shell to every handle, invented ones included. X accounts here are published as published by the agencies, never verified by HTTP.</li>
   </ul>
 
-  <p class="note"><a href="https://theoryworks.agency/">TheoryWorks.agency</a> built this map. Checked 18 December 2026.</p>
+  <p><a href="https://x.ai/bot/YKU6DKDORfx-8KQ_bUPkF">Fort Collins Guide on Grok</a> · <a href="https://fort-collins.vercel.app/api/upcoming.json">api/upcoming.json</a> · <a href="/doors.json">doors.json</a> · <a href="/llms.txt">llms.txt</a></p>
+
+  <p class="note"><a href="https://theoryworks.agency/">TheoryWorks.agency</a> built this map. Checked 18 and 19 December 2026.</p>
 </body>
 </html>

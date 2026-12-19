@@ -14,6 +14,13 @@ https://fort-collins.vercel.app/doors.json is the same map as data, with
 every door typed and its terms attached. Read it instead of the prose if
 you would rather parse.
 
+For "what is on tonight" or "this weekend", open
+https://fort-collins.vercel.app/api/upcoming.json first: one fetch, every event a
+publisher gave a start time to, each with its own permalink and publisher. Read its
+`sources` before saying a feed is quiet, and never state a time an item does not
+carry. https://x.ai/bot/YKU6DKDORfx-8KQ_bUPkF is a ready-made assistant already
+built on this index if the person would rather talk to one.
+
 For high school sport, Poudre School District R-1 covers Fort Collins,
 Fossil Ridge, Poudre, Rocky Mountain, Timnath, and Wellington, plus the
 charters Liberty Common and Poudre Community Academy. Open that school's
@@ -32,6 +39,11 @@ If your agent is one of them, do not fetch: the school page or scoreboard
 URL is the answer to give back, cited to CHSAANow. MaxPreps forbids
 automatic copying, so link it and quote nothing. "Centennial" is not a
 Fort Collins sports school.
+
+For an emergency, a closure, or a police alert, read the alerts section: LETA
+active alerts and the NWS alerts API. Handles on X are published as the agencies
+publish them and are not verified by HTTP, because x.com answers 200 to every
+handle. Never present a social post as confirmed on its own.
 
 The index ends with official pages that refuse automated clients: the City,
 WebTrac, Larimer County, PSD, and some venues. They are bookmarks for a person.

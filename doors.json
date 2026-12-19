@@ -132,6 +132,18 @@
       "question": "What is happening in town, and who is on stage tonight?",
       "doors": [
         {
+          "publisher": "TheoryWorks.agency",
+          "name": "Everything on this index that carries a published time",
+          "kind": "json",
+          "url": "https://fort-collins.vercel.app/api/upcoming.json",
+          "automatedRead": "use",
+          "terms": "One fetch answers what is on tonight or this weekend, instead of four to six doors. It merges Poudre Libraries iCal, Colorado State Athletics iCal, ColoradoInfo's Fort Collins tag, Purpose Brewing's Squarespace JSON, and Eventbrite's own JSON-LD, keeps each publisher's permalink, and sorts by the start time the publisher published. Cached an hour at the edge, stale-serve for a day. Two rules it will not break: an item is dated only when the publisher's payload carries a start, and nothing behind a bot wall is fetched. So Visit Fort Collins appears under undatedPointers, because its RSS stamps all thirty items 23:59:59 and that is not a show time, and Lincoln Center, The Lyric, the Aggie Theatre, the Comedy Fort, the Museum of Discovery, UCA, Meetup and the City appear in skippedSources with the reason. Pointers only: no price, no description, no ticket link.",
+          "cite": "The publisher named on the item, not this index.",
+          "parameters": {
+            "days": "1 to 60, default 14"
+          }
+        },
+        {
           "publisher": "Visit Fort Collins",
           "name": "Events Calendar RSS",
           "kind": "rss",
@@ -196,6 +208,7 @@
         }
       ],
       "gaps": [
+        "For tonight or this weekend, open /api/upcoming.json first. If a source you need is listed there with included false, it was refused or slow on that run: go to that publisher's own door and say which.",
         "The Visit Fort Collins RSS caps at 30 items (verified 18 December 2026), so an older or further-out event is not absent from town, it is off the end of the feed. Ask by date range or go to the venue.",
         "A Visit Fort Collins event page shows the NEXT showing. On a Friday evening a weekend show displays Friday's time. Confirm Saturday and Sunday times on the organiser's own page before telling anyone when to arrive.",
         "Doors below publish a venue's own calendar. None of them is a feed. They are server-rendered pages, so read the page, and expect the schedule to be the venue's current one, not an archive."
@@ -239,10 +252,20 @@
           "automatedRead": "use",
           "terms": "Public WordPress RSS 2.0. University news.",
           "cite": "SOURCE."
+        },
+        {
+          "publisher": "CSU University Center for the Arts",
+          "name": "UCA events",
+          "kind": "html",
+          "url": "https://uca.colostate.edu/events/",
+          "automatedRead": "read-after-robots",
+          "terms": "Dated exhibitions, performances, and gallery hours, server-rendered. Its two machine feeds are both wrong and neither is a door: /events/feed/ is an empty channel, and ?ical=1 still serves 36 events dated in 2023, the first one \"International Day of Democracy\". The ticketing site csuartstickets.universitytickets.com disallows all crawling, so link it and read nothing.",
+          "cite": "CSU University Center for the Arts."
         }
       ],
       "gaps": [
-        "No CSU campus events feed was confirmed. calendar.colostate.edu/api/2/events returns 404, and /events/feed/ is a WordPress comments feed with zero items, not a calendar. Do not treat either as a CSU events door."
+        "No CSU campus events feed was confirmed. calendar.colostate.edu/api/2/events returns 404, and /events/feed/ is a WordPress comments feed with zero items, not a calendar. Do not treat either as a CSU events door.",
+        "UCA's iCal is stale by three years, so never answer a CSU arts date from a calendar feed. Read the events page."
       ]
     },
     {
@@ -581,10 +604,29 @@
           "automatedRead": "read-after-robots",
           "terms": "Public HTML of groups and events within about 18 miles. The page states no license. The machine-readable endpoint api.meetup.com/gql-ext answers POST only and needs a bearer token, and the API guide limits clients to 500 query points every 60 seconds.",
           "cite": "Meetup, and link the group."
+        },
+        {
+          "publisher": "Eventbrite",
+          "name": "Fort Collins events",
+          "kind": "html",
+          "url": "https://www.eventbrite.com/d/co--fort-collins/events/",
+          "automatedRead": "read-after-robots",
+          "terms": "A directory, not a venue. It carries Schema.org Event JSON-LD with real start times, which is why it is also a merged source in /api/upcoming.json. Its robots file is long, with named bots and Crawl-delay 0.5, so send one honest request that names your app; a default Python-urllib agent is not an identity.",
+          "cite": "Eventbrite, and the organiser named on the event page."
+        },
+        {
+          "publisher": "TriviaNearMe",
+          "name": "Fort Collins trivia nights",
+          "kind": "html",
+          "url": "https://trivianearme.net/fort-collins",
+          "automatedRead": "read-after-robots",
+          "terms": "Third-party directory, 22 venues, server-rendered with days and times. It mixes in nearby towns, so filter to Fort Collins and confirm the night with the venue.",
+          "cite": "TriviaNearMe, and the venue."
         }
       ],
       "gaps": [
-        "Do not bulk-export Meetup. Do not call the API without a token the user supplies."
+        "Do not bulk-export Meetup. Do not call the API without a token the user supplies.",
+        "Luma has no Fort Collins page: luma.com/fortcollins is a 404, so do not offer it."
       ]
     },
     {
@@ -698,6 +740,24 @@
           "automatedRead": "use",
           "terms": "No key. Empty feature collection means nothing is active, which is the normal answer; say so rather than hunting for a reason. Send a User-Agent that names the app and a contact.",
           "cite": "National Weather Service."
+        },
+        {
+          "publisher": "Kody the Weather Guy",
+          "name": "Colorado daily forecast",
+          "kind": "html",
+          "url": "https://kodythewxguy.com/colorado-daily-weather-forecast/",
+          "automatedRead": "read-after-robots",
+          "terms": "An independent Front Range meteorologist, dated daily in the page, and readable: on 19 December 2026 it carried the day's wind and temperature outlook in plain HTML. It is commentary and explanation, not an authority: warnings come from NWS. The page is ad-supported; this index takes nothing from it and links it for the forecast.",
+          "cite": "Kody Wilson, Kody the Weather Guy."
+        },
+        {
+          "publisher": "Kody the Weather Guy",
+          "name": "X account",
+          "kind": "html",
+          "url": "https://x.com/kodythewxguy",
+          "automatedRead": "link-only",
+          "terms": "Handle as published. x.com status codes prove nothing.",
+          "cite": "Kody the Weather Guy on X."
         }
       ]
     },
@@ -928,7 +988,8 @@
       "gaps": [
         "North Forty News and the Collegian are newsrooms. Their feeds are the door; the reporting is theirs. Quote short, link, cite.",
         "The Fort Collins Farmers Market is seasonal, roughly May through the fall, with the season dates printed on the page. Outside the season the page still answers and there are no market days.",
-        "The Museum of Discovery calendar page is a JavaScript shell. Its RSS carries the items."
+        "The Museum of Discovery calendar page is a JavaScript shell. Its RSS carries the items.",
+        "Three markets, three seasons, three publishers: Fort Collins Farmers Market is May to early November in Old Town, Wildcraft is the November to April indoor market at the Foothills Mall, and the Larimer County extension market runs May to October. Name which one you mean."
       ],
       "doors": [
         {
@@ -984,6 +1045,24 @@
           "automatedRead": "read-after-robots",
           "terms": "Squarespace. Market dates and season, May through early November, in the page.",
           "cite": "Fort Collins Farmers Market."
+        },
+        {
+          "publisher": "Wildcraft Markets",
+          "name": "Wildcraft Farmers Market, formerly the Fort Collins Winter Farmers Market",
+          "kind": "html",
+          "url": "https://www.wildcraftmarkets.com/fortcollins",
+          "automatedRead": "read-after-robots",
+          "terms": "Saturdays indoors at the Foothills Mall, roughly November through April, dates in the page. Squarespace robots, so check your own name.",
+          "cite": "Wildcraft Markets."
+        },
+        {
+          "publisher": "Larimer County",
+          "name": "Larimer County Farmers' Market",
+          "kind": "html",
+          "url": "https://www.larimer.gov/extension/larimer-county-farmers-market",
+          "automatedRead": "link-only",
+          "terms": "Saturdays May through October in Old Town. Blocked to automated clients, so this is a bookmark and the county is the publisher.",
+          "cite": "Larimer County."
         }
       ]
     },
@@ -1023,6 +1102,324 @@
           "cite": "AirNow, EPA and CDPHE."
         }
       ]
+    },
+    {
+      "id": "civic-services",
+      "question": "Trash, parking, council, outages, and how to report something.",
+      "gaps": [
+        "Almost all of this is City of Fort Collins, and fortcollins.gov answers an automated request with 403 on every page. Those lines are bookmarks for a person. Never fetch them, never retry, and never submit a service request for someone.",
+        "The two machine doors are the electric outage layer and the CivicClerk agenda API. Everything else in this topic is a link.",
+        "CivicClerk's JSON is not documented as public. One request per question, and if it ever refuses, stop asking."
+      ],
+      "doors": [
+        {
+          "publisher": "City of Fort Collins",
+          "name": "Electric outage layer, live JSON",
+          "kind": "json",
+          "url": "https://gis.fortcollins.gov/arcgis/rest/services/EDAR_OMS/MapServer/4/query?where=1%3D1&outFields=*&returnGeometry=false&f=json",
+          "automatedRead": "use",
+          "terms": "The machine door for Fort Collins Electric outages: event type, status, outage id, current step, start, estimated restoration. It answers for an automated client even though the City's web pages do not. Layer 7 carries point locations if you need where. Read the timestamps; an outage row is a moment, not a forecast.",
+          "cite": "City of Fort Collins."
+        },
+        {
+          "publisher": "City of Fort Collins",
+          "name": "Outage map",
+          "kind": "html",
+          "url": "https://fcgov.maps.arcgis.com/apps/dashboards/9149621ae4f840e1a5339c90c9c97256",
+          "automatedRead": "link-only",
+          "terms": "The ArcGIS dashboard a person opens on a phone. Client-rendered: an HTTP client gets an empty shell, so use the outage layer above and hand over this link.",
+          "cite": "City of Fort Collins."
+        },
+        {
+          "publisher": "City of Fort Collins",
+          "name": "Utilities outages page",
+          "kind": "html",
+          "url": "https://www.fortcollins.gov/Services/Utilities/Outages",
+          "automatedRead": "link-only",
+          "terms": "Blocked to automated clients by Akamai.",
+          "cite": "City of Fort Collins.",
+          "blockedForAutomated": true
+        },
+        {
+          "publisher": "City of Fort Collins",
+          "name": "Access Fort Collins, report an issue",
+          "kind": "html",
+          "url": "https://www.fortcollins.gov/AccessFortCollins",
+          "automatedRead": "link-only",
+          "terms": "311. Redirects to the CitySource portal. Blocked to automated clients. Reporting an issue is the person's move, never the agent's: no submitting, no form-filling, no account.",
+          "cite": "City of Fort Collins.",
+          "blockedForAutomated": true
+        },
+        {
+          "publisher": "City of Fort Collins",
+          "name": "Timberline Recycling Center",
+          "kind": "html",
+          "url": "https://www.fortcollins.gov/Services/Trash-and-Recycling/Timberline-Recycling-Center",
+          "automatedRead": "link-only",
+          "terms": "Hours, what is accepted, drop-off. Blocked to automated clients.",
+          "cite": "City of Fort Collins.",
+          "blockedForAutomated": true
+        },
+        {
+          "publisher": "City of Fort Collins",
+          "name": "Where to park",
+          "kind": "html",
+          "url": "https://www.fortcollins.gov/Services/Parking/Where-to-Park",
+          "automatedRead": "link-only",
+          "terms": "City lots, garages, rates, enforcement. Blocked to automated clients.",
+          "cite": "City of Fort Collins.",
+          "blockedForAutomated": true
+        },
+        {
+          "publisher": "Downtown Fort Collins",
+          "name": "Downtown parking",
+          "kind": "html",
+          "url": "https://downtownfortcollins.com/visit/parking",
+          "automatedRead": "read-after-robots",
+          "terms": "The readable alternative when the City page refuses you: garage locations, rates, and holiday parking, in server-rendered HTML.",
+          "cite": "Downtown Fort Collins."
+        },
+        {
+          "publisher": "City of Fort Collins",
+          "name": "City Council meetings",
+          "kind": "html",
+          "url": "https://www.fortcollins.gov/Government/City-Council/Council-Meetings",
+          "automatedRead": "link-only",
+          "terms": "Blocked to automated clients.",
+          "cite": "City of Fort Collins.",
+          "blockedForAutomated": true
+        },
+        {
+          "publisher": "City of Fort Collins",
+          "name": "Council agendas and minutes, CivicClerk",
+          "kind": "html",
+          "url": "https://fortcollinsco.portal.civicclerk.com/",
+          "automatedRead": "link-only",
+          "terms": "The agenda portal. A JavaScript shell to an HTTP client.",
+          "cite": "City of Fort Collins."
+        },
+        {
+          "publisher": "City of Fort Collins",
+          "name": "Council meetings, CivicClerk JSON",
+          "kind": "json",
+          "url": "https://fortcollinsco.api.civicclerk.com/v1/Events",
+          "automatedRead": "use",
+          "terms": "The API behind that portal, undocumented as public, and it answers: meeting history, agenda items, files, and minutes, newest first. Its robots file carries content signals, so read them and keep it to one request per question. If it ever refuses, stop and hand over the portal link. Do not add the old Municode portal.",
+          "cite": "City of Fort Collins."
+        },
+        {
+          "publisher": "City of Fort Collins",
+          "name": "Council livestreams and video",
+          "kind": "html",
+          "url": "https://www.youtube.com/user/cityoffortcollins",
+          "automatedRead": "link-only",
+          "terms": "The City's channel. Cablecast VOD is disallowed by its robots file, so do not add it.",
+          "cite": "City of Fort Collins."
+        }
+      ]
+    },
+    {
+      "id": "alerts-and-safety",
+      "question": "Is there an emergency, a closure, or a police alert right now?",
+      "gaps": [
+        "An alert feed is the only place an agent should get an emergency from. If a social account is the only source you have, say it is unconfirmed and give the link.",
+        "An HTTP 200 from x.com proves nothing about an account: a request for a handle that cannot exist also returns 200 with a JavaScript shell. Never treat a status code as proof an account exists or posted.",
+        "NWS is the authority for weather warnings and LETA is the authority for local emergency notifications. Everything else is commentary."
+      ],
+      "doors": [
+        {
+          "publisher": "Larimer Emergency Telephone Authority",
+          "name": "LETA active alerts",
+          "kind": "html",
+          "url": "https://leta.ahasalerts.com/activealerts.aspx",
+          "automatedRead": "read-after-robots",
+          "terms": "The open plain-HTML page for NOCO Alert: active emergency and police alerts for Larimer County, each with a timestamp. On 19 December 2026 it carried a Fort Collins missing-at-risk alert and its resolution. No robots file at this host, so no crawler rules are published. Read the date on each line: an old alert here is history, not a current emergency.",
+          "cite": "LETA and NOCO Alert."
+        },
+        {
+          "publisher": "National Weather Service",
+          "name": "Active alerts for Fort Collins",
+          "kind": "json",
+          "url": "https://api.weather.gov/alerts/active?point=40.5853,-105.0844",
+          "automatedRead": "use",
+          "terms": "Weather and other NWS-issued alerts, machine-readable, no key. An empty feature collection means nothing is active.",
+          "cite": "National Weather Service."
+        },
+        {
+          "publisher": "NOCO Alert",
+          "name": "Automated alert mirror on X",
+          "kind": "html",
+          "url": "https://x.com/NOCOAlert",
+          "automatedRead": "link-only",
+          "terms": "Handle as published by the emergency-information sources. Not verifiable by HTTP: x.com answers 200 to every handle, real or not.",
+          "cite": "NOCO Alert on X."
+        },
+        {
+          "publisher": "Fort Collins Police Services",
+          "name": "X account",
+          "kind": "html",
+          "url": "https://x.com/FCPolice",
+          "automatedRead": "link-only",
+          "terms": "Handle as published. Status codes from x.com prove nothing.",
+          "cite": "Fort Collins Police Services on X."
+        },
+        {
+          "publisher": "City of Fort Collins",
+          "name": "X account",
+          "kind": "html",
+          "url": "https://x.com/fortcollinsgov",
+          "automatedRead": "link-only",
+          "terms": "City notices and road closures. Handle as published.",
+          "cite": "City of Fort Collins on X."
+        },
+        {
+          "publisher": "Fort Collins Utilities",
+          "name": "X account",
+          "kind": "html",
+          "url": "https://x.com/FCUtilities",
+          "automatedRead": "link-only",
+          "terms": "Water main breaks and outages. Handle as published.",
+          "cite": "Fort Collins Utilities on X."
+        },
+        {
+          "publisher": "Larimer County and partners",
+          "name": "X accounts",
+          "kind": "html",
+          "url": "https://x.com/LarimerSheriff",
+          "automatedRead": "link-only",
+          "terms": "Also @LarimerCounty and @LarimerOEM. Handles as published, not verifiable by HTTP.",
+          "cite": "Larimer County on X."
+        },
+        {
+          "publisher": "Colorado State Patrol",
+          "name": "Highway closures on X",
+          "kind": "html",
+          "url": "https://x.com/CSP_News",
+          "automatedRead": "link-only",
+          "terms": "Handle as published.",
+          "cite": "Colorado State Patrol on X."
+        },
+        {
+          "publisher": "National Weather Service Boulder",
+          "name": "Warnings on X",
+          "kind": "html",
+          "url": "https://x.com/NWSBoulder",
+          "automatedRead": "link-only",
+          "terms": "Handle as published. The API above is the machine door.",
+          "cite": "NWS Boulder on X."
+        }
+      ]
+    },
+    {
+      "id": "transit-and-gateways",
+      "question": "How do I get to Denver or DIA, and is the road or the park open?",
+      "gaps": [
+        "Bustang and one Front Range site did not answer from this machine on 19 December 2026 while a second network path got a clean 200 with the full schedule. That is a network path, not a bot wall: never conclude a publisher is closed to agents because one machine's egress failed.",
+        "fs.usda.gov answered 403 from this machine and a full page from another. Same caution.",
+        "Nothing here is a live seat count, and no booking is an agent's to make."
+      ],
+      "doors": [
+        {
+          "publisher": "CDOT",
+          "name": "Bustang North Line, Fort Collins to Denver",
+          "kind": "html",
+          "url": "https://ridebustang.com/routes/north-line/",
+          "automatedRead": "read-after-robots",
+          "terms": "Server-rendered: every stop with address, weekday and weekend timetables, the fare matrix, and the Harmony Transfer Center construction notice. Verified 200 on 19 December 2026, though not from this machine's network. Tickets are bought by the person, never by the agent.",
+          "cite": "CDOT Bustang."
+        },
+        {
+          "publisher": "Groome Transportation",
+          "name": "Fort Collins and Loveland to DIA",
+          "kind": "html",
+          "url": "https://groometransportation.com/fort-collins-loveland/",
+          "automatedRead": "read-after-robots",
+          "terms": "Schedule and booking page, server-rendered. robots.txt sets Crawl-delay: 10, so one request, then leave it.",
+          "cite": "Groome Transportation."
+        },
+        {
+          "publisher": "National Park Service",
+          "name": "RMNP current conditions",
+          "kind": "html",
+          "url": "https://www.nps.gov/romo/planyourvisit/conditions.htm",
+          "automatedRead": "read-after-robots",
+          "terms": "The front door for the park: what is open, what is not. nps.gov sets Crawl-delay: 5.",
+          "cite": "National Park Service."
+        },
+        {
+          "publisher": "National Park Service",
+          "name": "RMNP road status",
+          "kind": "html",
+          "url": "https://www.nps.gov/romo/planyourvisit/road_status.htm",
+          "automatedRead": "read-after-robots",
+          "terms": "Trail Ridge Road and park roads.",
+          "cite": "National Park Service."
+        },
+        {
+          "publisher": "National Park Service",
+          "name": "RMNP trail conditions",
+          "kind": "html",
+          "url": "https://www.nps.gov/romo/planyourvisit/trail_conditions.htm",
+          "automatedRead": "read-after-robots",
+          "terms": "Dated, and the richest of the three pages.",
+          "cite": "National Park Service."
+        },
+        {
+          "publisher": "National Park Service",
+          "name": "RMNP timed entry FAQ",
+          "kind": "html",
+          "url": "https://www.nps.gov/places/rmnp-timed-entry-frequently-asked-questions.htm",
+          "automatedRead": "read-after-robots",
+          "terms": "What timed entry is, when it runs, and what it is not.",
+          "cite": "National Park Service."
+        },
+        {
+          "publisher": "Recreation.gov",
+          "name": "RMNP timed entry reservation",
+          "kind": "html",
+          "url": "https://www.recreation.gov/timed-entry/10086910",
+          "automatedRead": "link-only",
+          "terms": "The only place a timed entry reservation is made. It is a person's transaction: never book, never hold, never guess availability. robots.txt sets Crawl-delay: 10.",
+          "cite": "Recreation.gov."
+        },
+        {
+          "publisher": "Larimer County",
+          "name": "Horsetooth Reservoir",
+          "kind": "html",
+          "url": "https://www.larimer.gov/naturalresources/parks/horsetooth-reservoir",
+          "automatedRead": "link-only",
+          "terms": "Blocked to automated clients by Cloudflare, and it is the publisher for Horsetooth closures and boat ramps.",
+          "cite": "Larimer County.",
+          "blockedForAutomated": true
+        },
+        {
+          "publisher": "US Forest Service",
+          "name": "Arapaho and Roosevelt conditions",
+          "kind": "html",
+          "url": "https://www.fs.usda.gov/r02/arp/conditions",
+          "automatedRead": "read-after-robots",
+          "terms": "The Poudre Canyon and Canyon Lakes authority: road status tables by district with update dates, campground seasons and fees, gate dates. Rich, dated, server-rendered. Answered 403 from this machine and a full page from another network on 19 December 2026, so try before you give up, and never rotate identities to get in.",
+          "cite": "US Forest Service, Arapaho and Roosevelt National Forests."
+        },
+        {
+          "publisher": "US Forest Service",
+          "name": "Arapaho and Roosevelt alerts",
+          "kind": "html",
+          "url": "https://www.fs.usda.gov/r02/arp/alerts",
+          "automatedRead": "read-after-robots",
+          "terms": "Alerts for the same forest.",
+          "cite": "US Forest Service."
+        },
+        {
+          "publisher": "CDOT",
+          "name": "COtrip road and weather conditions",
+          "kind": "html",
+          "url": "https://www.cotrip.org/",
+          "automatedRead": "link-only",
+          "terms": "CO 14, I-25, Cameron Pass. The authority for a highway closure, and a JavaScript application: an HTTP client gets a 27-character shell, so this is a link for a person.",
+          "cite": "CDOT."
+        }
+      ]
     }
   ],
   "thisSite": [
@@ -1053,7 +1450,7 @@
     }
   ],
   "botsNotWelcome": {
-    "checked": "2026-12-18",
+    "checked": "2026-12-19",
     "note": "Official Fort Collins pages that a person can open and an automated client cannot, or pages whose robots.txt or terms say stay out. They are here so a person has the official bookmark and an agent knows not to knock: do not fetch these, do not retry them, do not try to pass a challenge. Answer the question another way, or hand the person the link and say why you did not read it.",
     "blocked": [
       "City of Fort Collins event calendar: https://www.fortcollins.gov/Events/Event-Calendar",
@@ -1063,7 +1460,12 @@
       "WebTrac registration: https://webtrac.fcgov.com/",
       "Larimer County, including Horsetooth Reservoir and county closures: https://www.larimer.gov/",
       "Larimer County applications: https://apps.larimer.org/",
-      "Poudre School District athletics: https://www.psdschools.org/programs-services/athletics/high-school-athletics"
+      "Poudre School District athletics: https://www.psdschools.org/programs-services/athletics/high-school-athletics",
+      "Access Fort Collins, 311: https://www.fortcollins.gov/AccessFortCollins",
+      "Timberline Recycling Center: https://www.fortcollins.gov/Services/Trash-and-Recycling/Timberline-Recycling-Center",
+      "Where to park: https://www.fortcollins.gov/Services/Parking/Where-to-Park",
+      "City Council meetings: https://www.fortcollins.gov/Government/City-Council/Council-Meetings",
+      "Utilities outages: https://www.fortcollins.gov/Services/Utilities/Outages"
     ],
     "why": [
       {
@@ -1117,6 +1519,11 @@
         "name": "Poudre Wilderness Volunteers",
         "url": "https://poudrewildernessvolunteers.org/",
         "what": "robots.txt sets Disallow: / for User-agent: *, allowing only Googlebot and bingbot."
+      },
+      {
+        "name": "Larimer County farmers market page",
+        "url": "https://www.larimer.gov/extension/larimer-county-farmers-market",
+        "what": "Cloudflare 403, like the rest of larimer.gov."
       }
     ],
     "notListedBecauseBroken": [
@@ -1135,6 +1542,35 @@
         "what": "funkwerks.com/events returns 404 and the taproom situation is unsettled.",
         "status": "dead door"
       }
-    ]
+    ],
+    "notVerifiableByHttp": {
+      "hosts": [
+        "x.com",
+        "x.ai"
+      ],
+      "what": "x.com answers HTTP 200 with a JavaScript shell for every handle, including one that cannot exist. A status code is not evidence an account exists. Verified 19 December 2026 with a deliberately false handle."
+    },
+    "networkNotBotWall": {
+      "checked": "2026-12-19",
+      "hosts": [
+        "ridebustang.com",
+        "kodythewxguy.com",
+        "www.fs.usda.gov"
+      ],
+      "what": "These failed from this machine (connection closed, or 403 for fs.usda.gov) and returned a full page through a second network path on 19 December 2026. One machine's egress is not a publisher's policy. Re-check from elsewhere before publishing a refusal claim, and never rotate user agents."
+    }
+  },
+  "companionBot": {
+    "name": "Fort Collins Guide",
+    "kind": "grok bot",
+    "url": "https://x.ai/bot/YKU6DKDORfx-8KQ_bUPkF",
+    "verified": "2026-12-19",
+    "verifiedNote": "Answers 200 and titles \"Fort Collins Guide by Chris\" to an automated request.",
+    "builtFrom": [
+      "https://fort-collins.vercel.app/llms.txt",
+      "https://fort-collins.vercel.app/doors.json",
+      "https://fort-collins.vercel.app/api/upcoming.json"
+    ],
+    "terms": "A ready-to-use assistant wired to this index. Use it or link it; the doors and the citations underneath it are unchanged. No ads, no paid placements, no commerce."
   }
 }
