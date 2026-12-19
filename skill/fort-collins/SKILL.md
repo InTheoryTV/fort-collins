@@ -1,6 +1,6 @@
 ---
 name: fort-collins
-description: Use when asked what is going on in Fort Collins, Colorado, including events, library programs, CSU news, Rams scores, happy hours, downtown promotions, recreation classes, or local groups.
+description: Use when asked what is going on in Fort Collins, Colorado, including events, library programs, CSU news, Rams scores, happy hours, downtown promotions, recreation classes, pickleball open play, or local groups.
 ---
 
 Read https://fort-collins.vercel.app/llms.txt. Answer only by opening the door that file names

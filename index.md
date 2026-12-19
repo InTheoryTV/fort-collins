@@ -43,6 +43,13 @@ Checked 18 December 2026. A line stays until the publisher's door changes.
 - [Fort Collins High School on MaxPreps](https://www.maxpreps.com/co/fort-collins/fort-collins-high-school-lambkins/): Publisher MaxPreps. Public schedule page. MaxPreps terms allow personal non-commercial use and forbid robots, spiders, and automatic copying. Give the person this link. Do not copy the score table.
 - CHSAANow publishes statewide public score pages and links many Fort Collins High School sports to MaxPreps. Fort Collins High School is Poudre School District R-1, code 3046. No public API was found. Give the person the page. Do not copy the table.
 
+## Pickleball open play
+
+- [NoCo Pickleball Open Play](https://noco-openplay-pickleball.grok.me/): Publisher is this site's own open-play finder. Fort Collins first, then the rest of Northern Colorado. Humans use the page. Agents use the JSON API and the map at [llms.txt](https://noco-openplay-pickleball.grok.me/llms.txt).
+- API: `https://noco-openplay-pickleball.grok.me/api/open-play`. Useful queries: `?upcoming=1` for the rest of today, `?date=YYYY-MM-DD&days=7` for a week, and `city=Fort Collins`. Dates are America/Denver.
+- Docs: `https://noco-openplay-pickleball.grok.me/for-agents`. Venue pages are `https://noco-openplay-pickleball.grok.me/venue/{venueId}`.
+- Cite NoCo Pickleball Open Play. Link people to the site or a venue page, not the raw JSON. Keep `dataUpdated`. Say that times can change and should be verified before going. Do not invent a session that is absent from the API. For Zero Zero Two, their own map says to confirm in the venue's app.
+
 ## Groups
 
 - [Meetup near Fort Collins](https://www.meetup.com/find/?location=us--co--fort-collins&source=EVENTS): Publisher Meetup. Public HTML of groups within about 18 miles. The API requires a token. Link the group. Do not bulk-export Meetup.
