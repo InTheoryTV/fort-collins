@@ -369,6 +369,63 @@ def check_endpoint():
     return problems
 
 
+def check_share_card():
+    """A link preview card is a promise to a crawler that runs no JavaScript.
+
+    The card is what a person sees on X before they click, so the tags are
+    checked the way a door is: the image must exist where the tag says it does,
+    at the size the tag claims, on this origin and no other.
+    """
+    problems = []
+    local = (ROOT / "index.html").read_text(encoding="utf-8")
+
+    def declared(tag):
+        m = re.search(rf'<meta (?:property|name)="{re.escape(tag)}" content="([^"]*)"', local)
+        return m.group(1) if m else None
+
+    want = {
+        "og:type": "website",
+        "og:url": f"{SELF_ORIGIN}/",
+        "og:title": "Fort Collins, for agents",
+        "og:image": f"{SELF_ORIGIN}/og-image.png",
+        "og:image:width": "1200",
+        "og:image:height": "630",
+        "twitter:card": "summary_large_image",
+        "twitter:image": f"{SELF_ORIGIN}/og-image.png",
+    }
+    for tag, value in want.items():
+        got = declared(tag)
+        if got is None:
+            problems.append(f"share card: index.html declares no {tag}")
+        elif got != value:
+            problems.append(f"share card: {tag} says {got!r}, expected {value!r}")
+    for tag in ("og:description", "og:image:alt", "twitter:title", "twitter:description"):
+        if not (declared(tag) or "").strip():
+            problems.append(f"share card: {tag} is missing or empty")
+
+    result = fetch(f"{SELF_ORIGIN}/og-image.png", cap=128)
+    if result["status"] != 200:
+        problems.append(f"og-image.png: HTTP {result['status']}")
+    else:
+        if "image/png" not in result["ctype"]:
+            problems.append(f"og-image.png: served as {result['ctype'] or 'unknown'}, not image/png")
+        body = result["body"]
+        if not body.startswith(b"\x89PNG\r\n\x1a\n"):
+            problems.append("og-image.png: not a PNG by its first bytes")
+        elif len(body) >= 24:
+            w = int.from_bytes(body[16:20], "big")
+            h = int.from_bytes(body[20:24], "big")
+            if (w, h) != (1200, 630):
+                problems.append(f"og-image.png: {w}x{h}, but the tags promise 1200x630")
+
+    home = fetch(f"{SELF_ORIGIN}/", cap=200_000)
+    if home["status"] != 200:
+        problems.append(f"share card: the page carrying it returned HTTP {home['status']}")
+    elif b"og-image.png" not in home["body"]:
+        problems.append("share card: the deployed page no longer declares og-image.png")
+    return problems
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--live", action="store_true", help="also compare the deployed site")
@@ -405,7 +462,7 @@ def main():
     for url, detail in buckets["dead"]:
         print(f"  DEAD  {url}  [{detail}]  <- from {', '.join(sorted(urls[url]))}")
 
-    live_problems = (compare_live() + check_endpoint()) if args.live else []
+    live_problems = (compare_live() + check_endpoint() + check_share_card()) if args.live else []
     for problem in live_problems:
         print(f"  LIVE  {problem}")
 

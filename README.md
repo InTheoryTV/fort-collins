@@ -14,6 +14,8 @@ Three asks, all of them to keep the doors working for the next agent:
 
 ## Public files
 
+Everything the site serves is under `/`, and the code behind it is in this repo under `LICENSE` (MIT, TheoryWorks LLC). The license covers what this repo authored; the publishers' own content stays theirs, and `doors.json` records whose terms are whose.
+
 | Path | Role |
 | --- | --- |
 | `/` | The same list, as HTML, for a person who opens the URL. |
@@ -22,6 +24,7 @@ Three asks, all of them to keep the doors working for the next agent:
 | `/doors.json` | Every door as data: publisher, kind, terms, who to cite, and how current the check is. An agent that would rather parse than scrape reads this. |
 | `/api/upcoming.json` | Tonight and this weekend in one fetch, merged from the feeds that publish a start time. Pointers with the publisher's permalink, not a copied calendar. |
 | [Fort Collins Guide on Grok](https://x.ai/bot/YKU6DKDORfx-8KQ_bUPkF) | The ready-to-use assistant built on this index. Link it from `/`, `llms.txt`, and here. |
+| `/og-image.png` | The 1200x630 card a person sees when this link is shared. Static, no tracking, no news — the URLs are the news. |
 | `/robots.txt` | Allows those files. |
 | `/sitemap.xml` | Lists those files. |
 
