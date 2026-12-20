@@ -88,7 +88,9 @@ datacenter egress, though their `robots.txt` allows the feed with `Crawl-delay: 
 A firewall that distrusts cloud IP space is answered by saying so, not by putting on a browser costume — and since a 403 on
 every refresh teaches nobody anything, Visit Fort Collins now sits in `skippedSources` with its door and the note that it
 answers 200 outside datacenter IP space, rather than being knocked on hourly. `undatedPointers` is therefore empty by
-design, not broken. The library feed is 1.8 MB, so it gets a 45 s deadline while small feeds get 25 s.
+design, not broken. Poudre Libraries gets asked for a window rather than its whole
+calendar — see *Asking for less* below — so every source now runs on the same 25 s
+budget and the cold build stopped being one slow publisher's file transfer.
 
 Three rules, each earned the hard way:
 
@@ -128,6 +130,28 @@ not the publisher's public site gets the publisher's door. `tools/check-doors.py
 --live` asserts the endpoint answers, has dated items, has three or more sources, and
 has leaked no back-office URL.
 
+### Asking for less, which beat caching it harder
+
+The library feed was the slow thing and the expensive thing: requested bare, it is
+1,821,075 bytes and 2,603 `VEVENT`s, it answers in about 20 seconds, and the publisher
+heads it `Cache-Control: must-revalidate, no-cache, private` — they would rather not be
+cached at all, and they send no `ETag` or `Last-Modified`, so a conditional `GET` is not
+available either. Polling it hourly was both slow and rude.
+
+It does accept a date window. `?start=YYYY-MM-DD&end=YYYY-MM-DD` returns 24,810 bytes
+for the same 14 days the index publishes, and checking it against the full feed rather
+than trusting it showed **all 36** in-window events present. Two details that would have
+silently dropped events if the size had been the only thing measured: their `end` is
+**exclusive**, so bare use loses the last day, and they also return events that started
+earlier and run into the window, so the request reaches one day past the last day we
+publish and the window filter drops the rest, exactly as it already did for the full
+feed.
+
+Monthly effect, at an hourly rebuild: roughly **1.3 GB of library bandwidth becomes about
+17 MB**, and cold builds stop being dominated by one publisher's file transfer. The door
+this index publishes for humans is still the bare feed, because that is the page the
+publisher put on their site; only the machine's ask got narrower.
+
 ### Keeping it warm, and the wrong way that was tried first
 
 A Vercel Cron runs hourly, but its `path` must start with `/` and Vercel sends the
@@ -140,10 +164,14 @@ serving its old bytes at `age: 1969`. Warming a host nobody visits is not warmin
 So the schedule points at `/api/warm`, and that route asks for the **public**
 hostname, which is the only cache entry anyone reads. It copies nothing: its response
 is one small object about the request. It also throttles itself to roughly one pass
-per cache period, because the index promises Poudre Libraries and the others one
-request per period, and a public route without a throttle is an invitation to make us
-pull 1.8 MB from a library server as fast as someone can click. A cron request always
-runs; anything else waits out the window and gets `429` with a reason.
+per cache period, because the index promises its five publishers one request each per
+period and a public route without a throttle is an open invitation to make us knock on
+five of them as fast as someone can click. Honest note: the strongest argument for that
+throttle disappeared the same day it shipped, when the library feed turned out to accept
+a date window — the worst a stranger can now cause is one pass over five ordinary feeds,
+not 1.8 MB from a library. The throttle stays because the promise it enforces is still
+the one we made, not because the threat is still large. A cron request always runs;
+anything else waits out the window and gets `429` with a reason.
 
 What the warmer guarantees, honestly: the public copy never drifts past its
 `stale-while-revalidate` window while the schedule is alive, so no visitor pays for a

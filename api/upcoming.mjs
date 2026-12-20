@@ -21,10 +21,6 @@ export const maxDuration = 60;
 // from here (about 20 seconds). Sources that miss their own deadline are
 // reported in `sources` instead of silently dropped.
 const PER_SOURCE_TIMEOUT_MS = 25000;
-// The library feed is 1.8 MB and took about 20 s from home, then tripped the
-// 25 s budget from Vercel's egress. A source that is merely big gets a bigger
-// deadline; a source that refuses gets recorded and left alone.
-const LIBRARY_TIMEOUT_MS = 45000;
 const WINDOW_DAYS_DEFAULT = 14;
 const WINDOW_DAYS_MAX = 60;
 const PER_SOURCE_CAP = 60;
@@ -38,10 +34,17 @@ const SOURCES = [
     publisher: "Poudre Libraries",
     door: "https://poudrelibraries.librarycalendar.com/events/feed/ical",
     host: "librarycalendar.com",
-    timeoutMs: LIBRARY_TIMEOUT_MS,
     kind: "ical",
     category: "library",
-    note: "The publisher asks for the iCal over the RSS. It ignores date filters and sends its whole calendar, about 1.8 MB and 2,600 events, so it is the slow source here.",
+    // Ask for the window instead of receiving the entire calendar. Measured
+    // 2026-12-20: the bare feed is 1,821,075 bytes and 2,603 VEVENTs; the same
+    // feed with start and end is 24,810 bytes and holds every one of the 36
+    // events dated inside that window. An hour of rebuilding used to pull 1.8 MB
+    // from a library server that says `no-cache` because it would rather not be
+    // cached at all; it now pulls about 25 KB. Their `end` is exclusive, so the
+    // request adds a day - see the slice dates in the handler.
+    sliceable: true,
+    note: "The publisher asks for the iCal over the RSS. Ask it for a window: bare, it sends about 1.8 MB and 2,600 events; with start and end it sends about 25 KB and everything inside those dates.",
   },
   {
     id: "csurams",
@@ -446,7 +449,19 @@ export default async function handler(req, res) {
     const url = new URL(req && req.url ? req.url : "/api/upcoming", BASE);
     days = Math.min(Math.max(parseInt(url.searchParams.get("days") || WINDOW_DAYS_DEFAULT, 10) || WINDOW_DAYS_DEFAULT, 1), WINDOW_DAYS_MAX);
     const until = new Date(now.getTime() + days * 864e5);
-    results = await Promise.all(SOURCES.map(collect));
+
+    // Sources that accept a date window get one, in the form they understand.
+    // LibraryCalendar's `end` is EXCLUSIVE and it also returns events that
+    // started earlier and run into the window, so the request reaches one day
+    // past the last day we publish. Verified against the full feed rather than
+    // trusted: no in-window event is missing from the slice, and the extras are
+    // dropped by the window filter below exactly as the full feed's are.
+    const isoDay = (d) => d.toISOString().slice(0, 10);
+    const sliceEnd = new Date(until.getTime() + 864e5);
+    const targets = SOURCES.map((s) =>
+      s.sliceable ? { ...s, fetchUrl: `${s.door}?start=${isoDay(now)}&end=${isoDay(sliceEnd)}` } : s,
+    );
+    results = await Promise.all(targets.map(collect));
 
     // Denver calendar-day bounds, so a publisher that gives a day and no hour is
     // judged on the day it named rather than on a clock reading it never made.

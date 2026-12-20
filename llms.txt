@@ -32,8 +32,8 @@ The same map as one machine-readable file, with every door typed and its terms a
 
 ## Library
 
-- [Poudre Libraries iCal](https://poudrelibraries.librarycalendar.com/events/feed/ical): Publisher Poudre Libraries. Login-free. Sampled events are at Fort Collins branches. Cite Poudre Libraries.
-- [Poudre Libraries RSS](https://poudrelibraries.librarycalendar.com/events/feed/rss): Same publisher and terms as the iCal. Both are big and slow: on 18 December 2026 the RSS streamed about 4.3 MB and roughly 2,600 items in 20 seconds, the iCal about 1.8 MB. Prefer the iCal, and read only what you need rather than treating a slow response as a failed one.
+- [Poudre Libraries iCal](https://poudrelibraries.librarycalendar.com/events/feed/ical): Publisher Poudre Libraries. Login-free. Sampled events are at Fort Collins branches. Cite Poudre Libraries. **Ask for a window**: append `?start=YYYY-MM-DD&end=YYYY-MM-DD` and it sends about 25 KB instead of the whole 1.8 MB calendar. Their `end` is exclusive, so pass one day past your last day or you lose it. Verified 20 December 2026 against the bare feed: every in-window event present.
+- [Poudre Libraries RSS](https://poudrelibraries.librarycalendar.com/events/feed/rss): Same publisher and terms as the iCal. Bare, they are big: on 18 December 2026 the RSS streamed about 4.3 MB and roughly 2,600 items in 20 seconds, the iCal about 1.8 MB. Prefer the windowed iCal, which takes the same `start` and `end`. The publisher heads both feeds `Cache-Control: must-revalidate, no-cache, private` and sends no `ETag`, so they do not want polling and cannot do conditional requests — ask narrowly and ask once.
 
 ## Colorado State news
 
