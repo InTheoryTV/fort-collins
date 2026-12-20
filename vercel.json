@@ -1,4 +1,11 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [
+    {
+      "path": "/api/upcoming.json",
+      "schedule": "0 * * * *"
+    }
+  ],
   "headers": [
     {
       "source": "/llms.txt",
