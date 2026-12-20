@@ -90,7 +90,7 @@ Fort Collins high schools are in Poudre School District (R-1) and compete under 
 
 ## Statewide list that includes Fort Collins
 
-- [ColoradoInfo Fort Collins iCal](https://coloradoinfo.com/events/tag/fort-collins/?ical=1): Publisher ColoradoInfo. A Fort Collins tag on a statewide feed. Prefer the Visit Fort Collins RSS for town events. Cite ColoradoInfo when the item came from this feed.
+- [ColoradoInfo Fort Collins iCal](https://coloradoinfo.com/events/tag/fort-collins/?ical=1): Publisher ColoradoInfo. A Fort Collins tag on a statewide feed. Prefer the Visit Fort Collins RSS for town events. Cite ColoradoInfo when the item came from this feed. Not merged into `api/upcoming.json`: on 20 December 2026 the tag held one event, dated 9 April 2027, while answering in 3–8 seconds. Open it directly when someone asks about a specific organisation — a statewide feed sometimes lists a local group nobody else does.
 
 ## Weather, maps, and buses
 

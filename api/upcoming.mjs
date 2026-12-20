@@ -57,15 +57,6 @@ const SOURCES = [
     note: "Scores and schedules. The published feed also carries back-office admin.csurams.com links; this file never repeats one.",
   },
   {
-    id: "coloradoinfo",
-    publisher: "ColoradoInfo",
-    door: "https://coloradoinfo.com/events/tag/fort-collins/?ical=1",
-    host: "coloradoinfo.com",
-    kind: "ical",
-    category: "town",
-    note: "The Fort Collins tag feed is thin. A small number here is normal, not a failure.",
-  },
-  {
     id: "purpose-brewing",
     publisher: "Purpose Brewing and Cellars",
     door: "https://purposebrewing.com/events-calendar",
@@ -100,6 +91,13 @@ const SKIPPED = [
   { id: "meetup", publisher: "Meetup", reason: "No bulk export." },
   { id: "city-of-fort-collins", publisher: "City of Fort Collins", reason: "fortcollins.gov answers an automated request with 403. It is published as a bookmark for a person, not a door for this function." },
   { id: "statewide-feeds", publisher: "Various", reason: "Out of scope: this file answers Fort Collins." },
+  {
+    id: "coloradoinfo",
+    publisher: "ColoradoInfo",
+    door: "https://coloradoinfo.com/events/tag/fort-collins/?ical=1",
+    reason: "Not a refusal and not a broken feed: on 20 December 2026 its Fort Collins tag held exactly one event, a Fort Collins Symphony concert at The Lincoln Center dated 9 April 2027, and nothing inside this file's 14-day window. It answers in 3.4 to 7.9 seconds while every other source answers in under 2, so a statewide aggregator with nothing to say this fortnight was deciding how long every rebuild took. Measured before deciding, including a check for a narrower door: `search=` and the untagged list both ignore their parameters and return the same 30 default statewide events, so the tag feed is the narrowest thing they publish.",
+    stillFor: "Anyone, any time - the door stays in llms.txt and is well formed, small (1.95 KB), and heads itself X-PUBLISHED-TTL:PT1H, which is their own stated refresh rate. Cite ColoradoInfo and keep their event permalink. It is worth opening when someone asks about a specific organisation, because a statewide index sometimes carries a local group that nobody else lists.",
+  },
   {
     id: "visitftcollins",
     publisher: "Visit Fort Collins",

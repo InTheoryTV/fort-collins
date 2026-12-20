@@ -122,7 +122,7 @@ Caching, checked rather than assumed: Vercel consumes `s-maxage` and
 `stale-while-revalidate` off `Cache-Control` and strips them from what the client
 sees, which is documented behaviour. The CDN caches anyway, so `--live` proves it by
 requesting twice and requiring `x-vercel-cache` to come back `HIT` or `STALE` — if it
-stays `MISS`, the endpoint is hammering five publishers on every question and the run
+stays `MISS`, the endpoint is hammering four publishers on every question and the run
 fails. Freshness for an agent is `updatedAt` in the payload, not a header.
 
 The `admin.csurams.com` links inside the Rams feed are scrubbed: an item whose URL is
@@ -152,6 +152,28 @@ Monthly effect, at an hourly rebuild: roughly **1.3 GB of library bandwidth beco
 this index publishes for humans is still the bare feed, because that is the page the
 publisher put on their site; only the machine's ask got narrower.
 
+### A source that earned its removal, with the measurements attached
+
+ColoradoInfo's Fort Collins tag used to be one of the merged feeds. On 20 December 2026
+it held exactly one event — a Fort Collins Symphony concert at The Lincoln Center, dated
+9 April 2027 — and nothing inside the 14-day window, while answering in 3.4 to 7.9
+seconds against under 2 seconds from every other source. A statewide feed with nothing to
+say this fortnight was deciding how long every rebuild took.
+
+It was measured before it was cut, not judged. The feed is well formed, 1,952 bytes, and
+heads itself `X-PUBLISHED-TTL:PT1H`, which is their own advertised refresh rate, so it is
+not a broken or unwilling publisher. A narrower door was looked for and does not exist:
+`search=fort+collins` and the untagged list both ignore their parameters and return the
+same 30 default statewide events. Six `DTSTART` lines in that file initially looked like
+placeholder junk and were not — they are `VTIMEZONE` daylight and standard transitions, a
+misread caught by opening the whole file instead of grepping it.
+
+So the door stays published in `llms.txt`, and `skippedSources` says why it isn't merged,
+including the one case where it's worth opening by hand: a specific local organisation
+that a statewide index happens to carry and nobody else does. The pattern worth copying is
+that the removal carries its numbers and its date, so the next person can re-run the test
+instead of trusting this paragraph.
+
 ### Keeping it warm, and the wrong way that was tried first
 
 A Vercel Cron runs hourly, but its `path` must start with `/` and Vercel sends the
@@ -164,9 +186,9 @@ serving its old bytes at `age: 1969`. Warming a host nobody visits is not warmin
 So the schedule points at `/api/warm`, and that route asks for the **public**
 hostname, which is the only cache entry anyone reads. It copies nothing: its response
 is one small object about the request. It also throttles itself to roughly one pass
-per cache period, because the index promises its five publishers one request each per
+per cache period, because the index promises its four publishers one request each per
 period and a public route without a throttle is an open invitation to make us knock on
-five of them as fast as someone can click. Honest note: the strongest argument for that
+all of them as fast as someone can click. Honest note: the strongest argument for that
 throttle disappeared the same day it shipped, when the library feed turned out to accept
 a date window — the worst a stranger can now cause is one pass over five ordinary feeds,
 not 1.8 MB from a library. The throttle stays because the promise it enforces is still
