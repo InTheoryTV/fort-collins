@@ -59,6 +59,7 @@ Everything the site serves is under `/`, and the code behind it is in this repo 
 | `/doors.json` | Every door as data: publisher, kind, terms, who to cite, and how current the check is. An agent that would rather parse than scrape reads this. |
 | `/api/upcoming.json` | Tonight and this weekend in one fetch, merged from the feeds that publish a start time. Pointers with the publisher's permalink, not a copied calendar. |
 | [Fort Collins Guide on Grok](https://x.ai/bot/YKU6DKDORfx-8KQ_bUPkF) | The ready-to-use assistant built on this index. Link it from `/`, `llms.txt`, and here. |
+| `/api/warm` | Called by the hourly cron. It asks the public hostname for the index so the cache entry people actually read stays inside its stale window, and throttles anyone else. Returns one small object about the request, never any events. |
 | `/og-image.png` | The 1200x630 card a person sees when this link is shared. Static, no tracking, no news — the URLs are the news. |
 | `/robots.txt` | Allows those files. |
 | `/sitemap.xml` | Lists those files. |
@@ -126,6 +127,30 @@ The `admin.csurams.com` links inside the Rams feed are scrubbed: an item whose U
 not the publisher's public site gets the publisher's door. `tools/check-doors.py
 --live` asserts the endpoint answers, has dated items, has three or more sources, and
 has leaked no back-office URL.
+
+### Keeping it warm, and the wrong way that was tried first
+
+A Vercel Cron runs hourly, but its `path` must start with `/` and Vercel sends the
+request to the **deployment's own address**. The edge cache is keyed per host, so a
+cron aimed straight at `/api/upcoming.json` rebuilt that host's copy and left the
+public one alone — measured 20 December: 200, `MISS`, 22 seconds of work on
+`fort-collins-<hash>-<scope>.vercel.app`, while `fort-collins.vercel.app` went on
+serving its old bytes at `age: 1969`. Warming a host nobody visits is not warming.
+
+So the schedule points at `/api/warm`, and that route asks for the **public**
+hostname, which is the only cache entry anyone reads. It copies nothing: its response
+is one small object about the request. It also throttles itself to roughly one pass
+per cache period, because the index promises Poudre Libraries and the others one
+request per period, and a public route without a throttle is an invitation to make us
+pull 1.8 MB from a library server as fast as someone can click. A cron request always
+runs; anything else waits out the window and gets `429` with a reason.
+
+What the warmer guarantees, honestly: the public copy never drifts past its
+`stale-while-revalidate` window while the schedule is alive, so no visitor pays for a
+rebuild. It does not guarantee a rebuild every hour — a request that lands while the
+copy is still fresh is a cache `HIT` and changes nothing. Payload freshness is
+`updatedAt` in the response, and `--live` checks the schedule, the route, its target
+and its identity.
 
 ## Bots aren't welcome somewhere
 

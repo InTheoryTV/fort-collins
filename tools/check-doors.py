@@ -436,6 +436,52 @@ def check_share_card():
     return problems
 
 
+def check_warmer():
+    """The cron must warm the host visitors use. Verified, not assumed.
+
+    Measured on 2026-12-20: a cron whose path is /api/upcoming.json is sent to
+    the deployment's own address, the edge cache is keyed per host, and the
+    public copy kept serving bytes three minutes older than the rebuild. So the
+    schedule must point at the warmer, and the warmer must ask for the public
+    hostname.
+    """
+    problems = []
+    conf = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
+    crons = conf.get("crons") or []
+    if not crons:
+        problems.append("vercel.json: no crons block, so nothing keeps the public copy inside its stale window")
+    else:
+        paths = [c.get("path") for c in crons]
+        if "/api/warm" not in paths:
+            problems.append(
+                f"vercel.json: cron targets {paths}, which lands on the deployment address and not the public host"
+            )
+
+    result = fetch(f"{SELF_ORIGIN}/api/warm", cap=65_536)
+    # 429 is a good answer: the warmer throttles itself so the publishers get
+    # one pass per cache period however often this checker runs.
+    if result["status"] not in (200, 429):
+        problems.append(f"api/warm: HTTP {result['status']}")
+    else:
+        try:
+            payload = json.loads(result["body"].decode("utf-8"))
+        except Exception as exc:
+            problems.append(f"api/warm: not JSON ({exc})")
+        else:
+            if "warmed" not in payload:
+                problems.append("api/warm: no 'warmed' field, so a failed warm looks like a successful one")
+            want = f"{SELF_ORIGIN}/api/upcoming.json"
+            if payload.get("target") != want:
+                problems.append(f"api/warm: target is {payload.get('target')!r}, expected {want!r}")
+            for key in ("status", "ms", "requestedWith"):
+                if key not in payload:
+                    problems.append(f"api/warm: missing {key}")
+            ua = payload.get("requestedWith") or ""
+            if "fort-collins-agent-index" not in ua:
+                problems.append("api/warm: it warms under a different identity than the index names itself by")
+    return problems
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--live", action="store_true", help="also compare the deployed site")
@@ -472,7 +518,7 @@ def main():
     for url, detail in buckets["dead"]:
         print(f"  DEAD  {url}  [{detail}]  <- from {', '.join(sorted(urls[url]))}")
 
-    live_problems = (compare_live() + check_endpoint() + check_share_card()) if args.live else []
+    live_problems = (compare_live() + check_endpoint() + check_share_card() + check_warmer()) if args.live else []
     for problem in live_problems:
         print(f"  LIVE  {problem}")
 
