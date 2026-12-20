@@ -473,9 +473,21 @@ def check_warmer():
             want = f"{SELF_ORIGIN}/api/upcoming.json"
             if payload.get("target") != want:
                 problems.append(f"api/warm: target is {payload.get('target')!r}, expected {want!r}")
-            for key in ("status", "ms", "requestedWith"):
-                if key not in payload:
-                    problems.append(f"api/warm: missing {key}")
+            # Two honest answers, with two honest shapes. A warm reports what it
+            # asked for and how long it took; a throttle reports the wait. The
+            # first run of this check demanded the success fields from a 429 and
+            # called a working warmer broken.
+            if result["status"] == 200:
+                for key in ("status", "ms", "requestedWith"):
+                    if key not in payload:
+                        problems.append(f"api/warm: 200 without {key}, so the response cannot be checked")
+                if payload.get("status") is not None and not (200 <= payload["status"] < 300):
+                    problems.append(f"api/warm: 200 here but upstream answered {payload['status']}")
+            else:
+                if payload.get("warmed") is not False:
+                    problems.append("api/warm: 429 that does not say warmed:false")
+                if not isinstance(payload.get("retryAfterSeconds"), int) or payload["retryAfterSeconds"] <= 0:
+                    problems.append("api/warm: 429 without a usable retryAfterSeconds")
             ua = payload.get("requestedWith") or ""
             if "fort-collins-agent-index" not in ua:
                 problems.append("api/warm: it warms under a different identity than the index names itself by")

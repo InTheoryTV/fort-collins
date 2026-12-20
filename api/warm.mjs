@@ -44,9 +44,11 @@ export default async function handler(req, res) {
   if (!isCron && lastWarmAt && sinceLast < MIN_SECONDS_BETWEEN_WARMS) {
     res.status(429).json({
       warmed: false,
+      throttled: true,
       reason: `throttled: this index asks its publishers for one pass per cache period, and the last one was ${sinceLast}s ago`,
       retryAfterSeconds: MIN_SECONDS_BETWEEN_WARMS - sinceLast,
       target: PUBLIC_TARGET,
+      requestedWith: UA,
     });
     return;
   }
