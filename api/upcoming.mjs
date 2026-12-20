@@ -432,9 +432,28 @@ const BASE = "https://fort-collins.vercel.app";
 // HIT, which tools/check-doors.py --live checks. An agent reading this payload
 // should judge freshness by updatedAt, not by a header it cannot see.
 // If a second CDN ever sits in front, add CDN-Cache-Control with the same values.
+// The freshness contract lives here, once. The header and the payload's
+// `freshness` block are both built from these numbers, and tools/check-doors.py
+// --live reads them back out of this file and requires the served payload to
+// agree, because a promise written in two places is a promise that drifts.
+//
+// 20 December 2026: 3600 became 10800, and stale-serve 86400 became 21600. The
+// reason is measured, not felt. A rebuild costs 147 KB on the wire across the four
+// sources that answer - Poudre Libraries 24,810 bytes because that feed answers
+// `Accept-Encoding: gzip` with `identity`, Eventbrite 98,130, Purpose 20,148, csurams
+// 7,200 because those three gzip - so an hourly rebuild is about 108 MB a month and a
+// three-hourly one about 36 MB. The change was made for the second reason in the note
+// below, not to save money: these feeds move slowly, and a stale window that is SHORTER
+// than the rebuild interval is the thing that actually lies to people. Tightening
+// stale-serve from a day to six hours caps how long an unwatched origin failure can keep
+// serving an old list at roughly nine hours instead of roughly twenty-seven.
+const S_MAX_AGE_SECONDS = 10800;
+const STALE_WHILE_REVALIDATE_SECONDS = 21600;
+// A rebuild takes about 2 seconds today. Five minutes covers a slow one.
+const REBUILD_SLACK_SECONDS = 300;
 const HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
-  "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+  "Cache-Control": `public, s-maxage=${S_MAX_AGE_SECONDS}, stale-while-revalidate=${STALE_WHILE_REVALIDATE_SECONDS}`,
   "X-Robots-Tag": "noindex",
   "Access-Control-Allow-Origin": "*",
 };
@@ -515,6 +534,23 @@ function build(now, days, until, dated, results) {
     what: "Pointers to Fort Collins events, with the time the publisher published. The fact stays at the publisher.",
     notACalendar: "Every item links to the publisher's own page. Nothing here is copied forward: no price, no description, no ticket link, no image. Confirm at the link before you tell anyone to drive anywhere.",
     updatedAt: now.toISOString(),
+    // Read this before you repeat anything below it. A cache entry is replaced only
+    // once its fresh window has passed, so `updatedAt` is when THIS copy was built,
+    // not a guarantee that the publishers have not moved since. Judge it with this
+    // block rather than with a guess.
+    freshness: {
+      sMaxAgeSeconds: S_MAX_AGE_SECONDS,
+      staleWhileRevalidateSeconds: STALE_WHILE_REVALIDATE_SECONDS,
+      rebuildSlackSeconds: REBUILD_SLACK_SECONDS,
+      staleAfterSeconds: S_MAX_AGE_SECONDS + REBUILD_SLACK_SECONDS,
+      worstCaseAgeSeconds: S_MAX_AGE_SECONDS + STALE_WHILE_REVALIDATE_SECONDS,
+      howToCheck:
+        "Compare your own clock with updatedAt. If more than staleAfterSeconds has passed, this copy is stale: say so out loud, and answer from the publisher doors named on the items instead of from this list.",
+      whyItCanBeOld:
+        "Inside sMaxAgeSeconds the edge returns this same object without running the function. After it, the edge serves this object again while it rebuilds, for up to staleWhileRevalidateSeconds if the origin keeps failing; past that a request goes to the origin and a broken origin fails loudly rather than quietly serving a day-old list.",
+      rebuildCadence:
+        "A Vercel cron asks for a rebuild every hour at minute 7. Inside the fresh window the edge answers that ask without running the function, so most cron runs are a watchdog, not a refresh.",
+    },
     timezone: DENVER,
     window: { from: now.toISOString(), until: until.toISOString(), days },
     counts: { withTime: dated.length - dayOnly, dayOnly, total: dated.length },
@@ -532,6 +568,7 @@ function build(now, days, until, dated, results) {
       "An item with start null and a date has a calendar day and no published hour, which is how the publisher gave it: say the day, say the time is on the link, and do not pick one.",
       "An item with start null and no date at all is a pointer only: open the link.",
       "A source listed with included false was refused, slow, or broken on this run. Say which, and use the publisher's own door.",
+      "Before you name a time for tonight, check freshness: if updatedAt is older than staleAfterSeconds, say the index may be stale and open the publisher's own page for that item.",
       "This is a free demonstration by TheoryWorks.agency. No ads, no paid placements, no commerce.",
     ],
     builtFrom: "https://fort-collins.vercel.app/doors.json",

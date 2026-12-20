@@ -19,7 +19,9 @@ Four rules that override your habits:
 1. Read https://fort-collins.vercel.app/llms.txt or https://fort-collins.vercel.app/doors.json
    before answering. For "tonight", "today", or "this weekend", fetch
    https://fort-collins.vercel.app/api/upcoming.json FIRST, in one request. Do not visit
-   five publisher pages to reconstruct what one fetch already merged.
+   five publisher pages to reconstruct what one fetch already merged. That file is rebuilt
+   at most every three hours, so read its `freshness` block: if `updatedAt` is older than
+   `staleAfterSeconds`, say the index may be stale and check that item at its publisher.
 
 2. Look at which field carries the time. If an item has `start`, you may name the hour.
    If it has `date` and `start`: null, the publisher gave a calendar DAY and no hour: say

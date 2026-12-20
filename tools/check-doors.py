@@ -30,6 +30,7 @@ import sys
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -357,6 +358,46 @@ def check_endpoint():
     ok_sources = [s["id"] for s in payload.get("sources", []) if s.get("included")]
     if len(ok_sources) < 3:
         problems.append(f"api/upcoming.json: only {len(ok_sources)} sources answered: {ok_sources}")
+    # Freshness is a published contract, not a feeling. The numbers are written once at
+    # the top of api/upcoming.mjs and copied into the payload by the function; both are
+    # read here, because a promise kept in two places is a promise that drifts.
+    src = (ROOT / "api" / "upcoming.mjs").read_text(encoding="utf-8")
+    code = {}
+    for name in ("S_MAX_AGE_SECONDS", "STALE_WHILE_REVALIDATE_SECONDS", "REBUILD_SLACK_SECONDS"):
+        found = re.search(rf"^const {name} = (\d+);", src, re.M)
+        if not found:
+            problems.append(f"api/upcoming.mjs: {name} is gone, so the freshness contract has no source of truth")
+        else:
+            code[name] = int(found.group(1))
+    fr = payload.get("freshness") or {}
+    if not fr:
+        problems.append("api/upcoming.json: no freshness block, so an agent cannot tell how old this copy is")
+    elif len(code) == 3:
+        for key, val in (
+            ("sMaxAgeSeconds", code["S_MAX_AGE_SECONDS"]),
+            ("staleWhileRevalidateSeconds", code["STALE_WHILE_REVALIDATE_SECONDS"]),
+            ("rebuildSlackSeconds", code["REBUILD_SLACK_SECONDS"]),
+            ("staleAfterSeconds", code["S_MAX_AGE_SECONDS"] + code["REBUILD_SLACK_SECONDS"]),
+            ("worstCaseAgeSeconds", code["S_MAX_AGE_SECONDS"] + code["STALE_WHILE_REVALIDATE_SECONDS"]),
+        ):
+            if fr.get(key) != val:
+                problems.append(f"api/upcoming.json: freshness.{key} is {fr.get(key)}, the code says {val}")
+        # The liveness test, and it costs nothing because the payload is cached. A copy
+        # older than its own stale bound means the cron, the warmer, or the origin died,
+        # which is the one failure on this site with no symptom anyone would notice.
+        # Tolerance is 30 min: the copy is replaced on a schedule, not on the second.
+        try:
+            stamp = datetime.fromisoformat(str(payload["updatedAt"]).replace("Z", "+00:00"))
+            age = (datetime.now(timezone.utc) - stamp).total_seconds()
+            bound = code["S_MAX_AGE_SECONDS"] + code["REBUILD_SLACK_SECONDS"] + 1800
+            if age > bound:
+                problems.append(
+                    f"api/upcoming.json: this copy is {int(age / 60)} min old, past its own stale bound of"
+                    f" {code['S_MAX_AGE_SECONDS'] + code['REBUILD_SLACK_SECONDS']}s plus 30 min of tolerance."
+                    " Check the cron, /api/warm, and the origin function."
+                )
+        except Exception as exc:
+            problems.append(f"api/upcoming.json: updatedAt is not readable as a time ({exc})")
     # The whole point of the cache is that a busy day does not turn into a
     # hundred requests to a handful of publishers. Vercel strips s-maxage from the
     # header the client sees, so the only honest proof is the cache header itself.
@@ -478,9 +519,17 @@ def check_warmer():
             # first run of this check demanded the success fields from a 429 and
             # called a working warmer broken.
             if result["status"] == 200:
-                for key in ("status", "ms", "requestedWith"):
+                for key in ("status", "ms", "requestedWith", "publicCache", "publicUpdatedAt"):
                     if key not in payload:
                         problems.append(f"api/warm: 200 without {key}, so the response cannot be checked")
+                # The warmer's own log line should say what the edge did, since most cron
+                # runs are now a watchdog hitting a fresh copy rather than a rebuild.
+                if payload.get("publicCache") and payload["publicCache"].upper() not in ("HIT", "STALE", "MISS", "BYPASS"):
+                    problems.append(f"api/warm: publicCache is {payload['publicCache']!r}, which is not a Vercel cache state")
+                if "publicUpdatedAt" in payload and payload["publicUpdatedAt"] and not re.match(
+                    r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}", str(payload["publicUpdatedAt"])
+                ):
+                    problems.append(f"api/warm: publicUpdatedAt is {payload['publicUpdatedAt']!r}, not a timestamp")
                 if payload.get("status") is not None and not (200 <= payload["status"] < 300):
                     problems.append(f"api/warm: 200 here but upstream answered {payload['status']}")
             else:

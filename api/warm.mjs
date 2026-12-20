@@ -24,13 +24,18 @@ const PUBLIC_TARGET = "https://fort-collins.vercel.app/api/upcoming.json";
 const UA =
   "fort-collins-agent-index/2.0 (+https://fort-collins.vercel.app/llms.txt; TheoryWorks.agency free demonstration)";
 
-// This route is public, and an uncapped call means anyone can make us pull a
-// 1.8 MB feed from the Poudre Libraries as fast as they can click. The index
-// promises publishers one request per cache period, so the warmer holds itself
-// to roughly that: a cron request always runs, and any other request has to
-// wait out the window. Per instance, not global - this is a courtesy with teeth,
-// not a rate limiter, and the honest limit is that a determined caller still
-// gets one rebuild per warm instance per window.
+// This route is public, and an uncapped call means anyone can make us rebuild the
+// index as fast as they can click. A rebuild costs 147 KB on the wire across the four
+// sources that answer (measured 20 December 2026: Poudre Libraries 24,810 uncompressed,
+// Eventbrite 98,130, Purpose 20,148 and csurams 7,200 gzipped), so this is about not
+// being the reason a small publisher's traffic spikes. A cron request always runs, and
+// any other request has to wait out the window. Per instance, not global - this is a
+// courtesy with teeth, not a rate limiter, and the honest limit is that a determined
+// caller still gets one rebuild per warm instance per window.
+//
+// Fifty minutes is deliberately shorter than the index's own three-hour fresh window so
+// that a rebuild which FAILS can be tried again by the next hourly cron instead of
+// waiting out the cache. The cron does not need the gap; it bypasses this.
 const MIN_SECONDS_BETWEEN_WARMS = 3000; // 50 minutes
 let lastWarmAt = 0;
 
@@ -45,7 +50,7 @@ export default async function handler(req, res) {
     res.status(429).json({
       warmed: false,
       throttled: true,
-      reason: `throttled: this index asks its publishers for one pass per cache period, and the last one was ${sinceLast}s ago`,
+      reason: `throttled: this index lets a caller ask for one rebuild every ${Math.round(MIN_SECONDS_BETWEEN_WARMS / 60)} minutes, and the last one was ${sinceLast}s ago. The scheduled job runs hourly and needs nothing from you.`,
       retryAfterSeconds: MIN_SECONDS_BETWEEN_WARMS - sinceLast,
       target: PUBLIC_TARGET,
       requestedWith: UA,
@@ -55,6 +60,9 @@ export default async function handler(req, res) {
 
   const started = Date.now();
   let status = 0;
+  let cacheState = null;
+  let ageSeconds = null;
+  let payloadUpdatedAt = null;
   let error = null;
   try {
     const hit = await fetch(PUBLIC_TARGET, {
@@ -63,8 +71,17 @@ export default async function handler(req, res) {
     });
     status = hit.status;
     // Read the body: a response nobody reads can be abandoned before the edge
-    // finishes storing it, which is the opposite of warming.
-    await hit.arrayBuffer();
+    // finishes storing it, which is the opposite of warming. Reading it also lets
+    // this route report WHICH copy is now in the edge cache, so a scheduled run's own
+    // log says whether the public payload was rebuilt or was already fresh.
+    cacheState = hit.headers.get("x-vercel-cache");
+    ageSeconds = hit.headers.get("age");
+    const text = await hit.text();
+    try {
+      payloadUpdatedAt = JSON.parse(text).updatedAt || null;
+    } catch {
+      payloadUpdatedAt = null; // a non-JSON body is still a warmed byte stream
+    }
   } catch (err) {
     error = String((err && err.message) || err);
   }
@@ -76,6 +93,11 @@ export default async function handler(req, res) {
     warmed: !error && status >= 200 && status < 300,
     status,
     ms,
+    // What the edge did with the ask, and the timestamp now sitting in the public copy.
+    // "HIT" and an old updatedAt together mean the fresh window had not passed.
+    publicCache: cacheState,
+    publicAgeSeconds: ageSeconds,
+    publicUpdatedAt: payloadUpdatedAt,
     secondsSinceLastWarm: lastWarmAt ? Math.round((Date.now() - lastWarmAt) / 1000) : null,
     // A HIT here means the public copy was still fresh, so nothing rebuilt and
     // its age did not reset. Only a stale copy gets replaced, served stale

@@ -20,7 +20,9 @@ These are the four places where an agent gets it wrong by default. The same text
 1. Read https://fort-collins.vercel.app/llms.txt or https://fort-collins.vercel.app/doors.json
    before answering. For "tonight", "today", or "this weekend", fetch
    https://fort-collins.vercel.app/api/upcoming.json FIRST, in one request. Do not visit
-   five publisher pages to reconstruct what one fetch already merged.
+   five publisher pages to reconstruct what one fetch already merged. That file is rebuilt
+   at most every three hours, so read its `freshness` block: if `updatedAt` is older than
+   `staleAfterSeconds`, say the index may be stale and check that item at its publisher.
 
 2. Look at which field carries the time. If an item has `start`, you may name the hour.
    If it has `date` and `start`: null, the publisher gave a calendar DAY and no hour: say
@@ -73,8 +75,9 @@ per school with both publishers' pages instead of a door per school per publishe
 ## The merged events endpoint
 
 `api/upcoming.mjs` is a Vercel Function, reachable as `/api/upcoming.json`, edge-cached
-an hour with a day of stale-serve. It exists so "what's on tonight" costs one fetch
-instead of four to six doors.
+three hours with six hours of stale-serve. It exists so "what's on tonight" costs one
+fetch instead of four to six doors, and it publishes its own `freshness` block so an agent
+can tell how old a copy it is holding.
 
 It merges only sources whose own payload carries a start: the Poudre Libraries iCal,
 the Colorado State Athletics iCal, ColoradoInfo's Fort Collins tag, Purpose Brewing's
@@ -123,7 +126,11 @@ Caching, checked rather than assumed: Vercel consumes `s-maxage` and
 sees, which is documented behaviour. The CDN caches anyway, so `--live` proves it by
 requesting twice and requiring `x-vercel-cache` to come back `HIT` or `STALE` — if it
 stays `MISS`, the endpoint is hammering four publishers on every question and the run
-fails. Freshness for an agent is `updatedAt` in the payload, not a header.
+fails. Freshness for an agent is `updatedAt` plus the `freshness` block in the payload, not
+a header it cannot see. The numbers live once, as `S_MAX_AGE_SECONDS`,
+`STALE_WHILE_REVALIDATE_SECONDS` and `REBUILD_SLACK_SECONDS` at the top of
+`api/upcoming.mjs`; the header and the payload are both built from them and
+`--live` reads them back out of the source and requires the served payload to agree.
 
 The `admin.csurams.com` links inside the Rams feed are scrubbed: an item whose URL is
 not the publisher's public site gets the publisher's door. `tools/check-doors.py
@@ -151,6 +158,18 @@ Monthly effect, at an hourly rebuild: roughly **1.3 GB of library bandwidth beco
 17 MB**, and cold builds stop being dominated by one publisher's file transfer. The door
 this index publishes for humans is still the bare feed, because that is the page the
 publisher put on their site; only the machine's ask got narrower.
+
+**Count the wire, not the parse.** An earlier audit of the remaining sources quoted decoded
+body sizes and was wrong by up to 17x, because three of the four send gzip and Vercel's
+`fetch` asks for it. What actually crosses the wire per rebuild, measured 20 December 2026:
+Poudre Libraries 24,810 bytes — that feed answers `Accept-Encoding: gzip` with `identity`,
+which is why its 1.3 GB figure above was right all along — Eventbrite 98,130, Purpose
+Brewing 20,148, csurams 7,200. **147 KB per rebuild, so about 108 MB a month hourly or 36 MB
+at three hours.** Two things follow that are easy to get backwards. A conditional `GET` for
+Purpose saves 15 MB a month, which is not worth cross-request state whose failure mode is
+silently losing four events, so it was left out. And the byte cost was never the argument
+for a longer cache: these feeds move slowly, and it was the STALE window being a day that
+made an unwatched failure look healthy.
 
 ### A source that earned its removal, with the measurements attached
 
@@ -185,22 +204,34 @@ serving its old bytes at `age: 1969`. Warming a host nobody visits is not warmin
 
 So the schedule points at `/api/warm`, and that route asks for the **public**
 hostname, which is the only cache entry anyone reads. It copies nothing: its response
-is one small object about the request. It also throttles itself to roughly one pass
-per cache period, because the index promises its four publishers one request each per
-period and a public route without a throttle is an open invitation to make us knock on
-all of them as fast as someone can click. Honest note: the strongest argument for that
+is one small object about the request. It also throttles itself to one rebuild every 50
+minutes, because a public route without a throttle is an open invitation to make us knock
+on four publishers as fast as someone can click. Fifty minutes is deliberately SHORTER than
+the index's three-hour fresh window: a rebuild that fails should be retryable by the next
+hourly cron rather than waiting out the cache. Honest note: the strongest argument for that
 throttle disappeared the same day it shipped, when the library feed turned out to accept
-a date window — the worst a stranger can now cause is one pass over five ordinary feeds,
-not 1.8 MB from a library. The throttle stays because the promise it enforces is still
+a date window — the worst a stranger can now cause is one 147 KB pass over four ordinary
+feeds, not 1.8 MB from a library. The throttle stays because the promise it enforces is still
 the one we made, not because the threat is still large. A cron request always runs;
 anything else waits out the window and gets `429` with a reason.
 
-What the warmer guarantees, honestly: the public copy never drifts past its
-`stale-while-revalidate` window while the schedule is alive, so no visitor pays for a
-rebuild. It does not guarantee a rebuild every hour — a request that lands while the
-copy is still fresh is a cache `HIT` and changes nothing. Payload freshness is
-`updatedAt` in the response, and `--live` checks the schedule, the route, its target
-and its identity.
+What the warmer guarantees, honestly: while the schedule is alive the public copy is
+rebuilt at least every three hours, so no visitor inside that window pays for a rebuild, and
+an origin that keeps failing cannot serve quietly past roughly nine hours — the fresh window
+is three and stale-serve is six, then requests go to the origin and it fails loudly. It does
+NOT guarantee a rebuild every hour, and since 20 December 2026 most cron runs are not one: a
+request that lands while the copy is fresh is a cache `HIT` and the function never runs, so
+the hourly job is a watchdog rather than a refresh. That is what makes the cron worth keeping
+hourly at a three-hour cache — when a rebuild does fail, the retry comes an hour later rather
+than three.
+
+Since the same change the warmer reports what the edge actually did — `publicCache`,
+`publicAgeSeconds` and `publicUpdatedAt`, the timestamp sitting in the public copy — so a
+scheduled run's own log answers "did the payload refresh, and what is it?" without anyone
+opening Vercel. For monitoring from outside, the free test is the payload itself: fetch
+`/api/upcoming.json` (it is cached, so it costs nothing) and assert its `updatedAt` is younger
+than `freshness.staleAfterSeconds`. `--live` asserts exactly that, plus the schedule, the
+route, its target and its identity.
 
 ## Bots aren't welcome somewhere
 
