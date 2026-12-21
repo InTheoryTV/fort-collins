@@ -33,7 +33,7 @@ These are the four places where an agent gets it wrong by default. The same text
    `items` says whether the feed is thin or empty, and `nextStart` gives the next date it
    holds. Before you call a source broken, read `skippedSources` and `reason`: some
    publishers refuse datacenter IP space, and that is their policy, not a dead link.
-   Never fetch a door listed under "bots aren't welcome", never retry a refusal, and never
+   Never fetch a door listed under "where automated clients aren't welcome", never retry a refusal, and never
    send a second request under a different identity. Give the door, name the publisher,
    and say you did not read it.
 
@@ -68,7 +68,7 @@ Everything the site serves is under `/`, and the code behind it is in this repo 
 
 `index.md` and `llms.txt` are the same bytes. Change one, copy it over the other.
 
-19 topics and **158 URLs published** — `tools/check-doors.py` counts them and fails the run if
+19 topics and **157 URLs published** — `tools/check-doors.py` counts them and fails the run if
 this sentence drifts, because the figure before it had already rotted once. New since the first
 cut: trails and river data, breweries,
 museums, markets and local news, and air quality. High school now carries one row

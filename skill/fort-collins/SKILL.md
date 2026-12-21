@@ -32,7 +32,7 @@ Four rules that override your habits:
    `items` says whether the feed is thin or empty, and `nextStart` gives the next date it
    holds. Before you call a source broken, read `skippedSources` and `reason`: some
    publishers refuse datacenter IP space, and that is their policy, not a dead link.
-   Never fetch a door listed under "bots aren't welcome", never retry a refusal, and never
+   Never fetch a door listed under "where automated clients aren't welcome", never retry a refusal, and never
    send a second request under a different identity. Give the door, name the publisher,
    and say you did not read it.
 
