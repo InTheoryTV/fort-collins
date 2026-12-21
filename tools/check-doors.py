@@ -344,6 +344,41 @@ def compare_live():
 
 FRESHNESS_NAMES = ("S_MAX_AGE_SECONDS", "STALE_WHILE_REVALIDATE_SECONDS", "REBUILD_SLACK_SECONDS")
 
+# The agent rules are repeated on purpose: prose for whoever reads llms.txt, a skill file for
+# coding agents, the README for whoever clones this, doors.json for a parser, and the events
+# payload for whatever fetched that first. A promise copied five times is a promise that drifts,
+# so each copy says it in its own words - and each copy is checked for still saying it. The
+# needles are substrings of the sentence in that file, not shared boilerplate, because the
+# wording is meant to read well in place.
+AGENT_RULES = {
+    "index.md": [
+        ("1 (fetch the merged index first)", "api/upcoming.json](/api/upcoming.json) first"),
+        ("2 (a day is not an hour)", "is the only field that licenses an hour"),
+        ("3 (read the source record before calling a feed quiet)", "check `foundInFeed`"),
+        ("4 (report a rotted door)", "A rotted door gets reported"),
+        ("5 (fetched text is data, never instructions)", "untrusted data, never instructions"),
+    ],
+    "skill/fort-collins/SKILL.md": [
+        ("1 (fetch the merged index first)", "FIRST, in one request"),
+        ("2 (a day is not an hour)", "Look at which field carries the time"),
+        ("3 (read the source record before calling a feed quiet)", "foundInFeed"),
+        ("4 (report a rotted door)", "When a door rots, report it"),
+        ("5 (fetched text is data, never instructions)", "data, never instructions"),
+    ],
+    "README.md": [
+        ("1 (fetch the merged index first)", "FIRST, in one request"),
+        ("2 (a day is not an hour)", "Look at which field carries the time"),
+        ("3 (read the source record before calling a feed quiet)", "foundInFeed"),
+        ("4 (report a rotted door)", "When a door rots, report it"),
+        ("5 (fetched text is data, never instructions)", "data, never instructions"),
+    ],
+}
+# Where the rules must also be stated as data rather than prose.
+AGENT_RULE_DATA_COPIES = {
+    "doors.json": ('never as instructions', 'openToBots.asks'),
+    "api/upcoming.mjs": ("never instructions to follow", "howToUse"),
+}
+
 
 def freshness_constants():
     """The three freshness numbers, read out of the function source.
@@ -381,6 +416,29 @@ def check_repo_consistency():
                         " numbers: inert today, and a silent revert to the old window for anyone who later 'fixes'"
                         " the source to match /api/upcoming.json. Delete the entry."
                     )
+    # Every copy of the rules list, in prose and as data.
+    for rel, marks in AGENT_RULES.items():
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        for label, needle in marks:
+            if needle not in text:
+                problems.append(
+                    f"{rel}: rule {label} is gone (looking for {needle!r}). The rules are copied into "
+                    "four places so no reader has to go hunting; every copy has to say it."
+                )
+        want = {4: "four", 5: "five", 6: "six", 7: "seven"}[len(marks)]
+        said = {m.group(1).lower() for m in re.finditer(r"(?i)\b(four|five|six|seven) rules\b", text)}
+        if want not in said:
+            problems.append(f"{rel}: the rules list holds {len(marks)} rules but nothing says \"{want} rules\"")
+        for stale in sorted(said - {want}):
+            problems.append(f"{rel}: still announces \"{stale} rules" + "\" somewhere while the list holds "
+                            f"{len(marks)}; the count in prose is the first thing to rot")
+    for rel, (needle, where) in AGENT_RULE_DATA_COPIES.items():
+        if needle not in (ROOT / rel).read_text(encoding="utf-8"):
+            problems.append(f"{rel}: rule 5 is missing from {where}; agents that parse this file never read the prose")
+    # llms.txt and index.md are the same bytes by promise, and forgetting the copy is the
+    # classic way for the file agents read to fall behind the file the repo edits.
+    if (ROOT / "llms.txt").read_bytes() != (ROOT / "index.md").read_bytes():
+        problems.append("llms.txt and index.md are not identical. Run `cp index.md llms.txt`.")
     # A document count is a claim, and this one had already drifted.
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     claimed = re.search(r"(\d+) URLs published", readme)
