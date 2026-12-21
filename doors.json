@@ -613,7 +613,7 @@
           "kind": "html",
           "url": "https://www.eventbrite.com/d/co--fort-collins/events/",
           "automatedRead": "read-after-robots",
-          "terms": "A directory, not a venue. It carries Schema.org Event JSON-LD with real start times, which is why it is also a merged source in /api/upcoming.json. Its robots file is long, with named bots and Crawl-delay 0.5, so send one honest request that names your app; a default Python-urllib agent is not an identity.",
+          "terms": "A directory, not a venue. It contributes calendar days, not hours: every Fort Collins entry is a bare YYYY-MM-DD (all 116 on 19 December 2026) and the hour lives on the event page, which is why its items arrive from /api/upcoming.json with start null. Its robots file is long, with named bots and Crawl-delay 0.5, so send one honest request that names your app; a default Python-urllib agent is not an identity.",
           "cite": "Eventbrite, and the organiser named on the event page."
         },
         {

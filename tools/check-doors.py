@@ -133,6 +133,7 @@ NETWORK_UNREACHABLE = ()
 # the reason together.
 WRONG_CLAIMS = {
     "the City's web pages do not": "the City answers 200 to fort-collins-agent-index/2.0 (measured 20 December 2026). Say the GIS answers and stop there.",
+    "with real start times": "Eventbrite publishes Fort Collins events as a bare YYYY-MM-DD; its items come out of /api/upcoming.json with start null. Say calendar days, hour on the event page.",
     "both refuse automated requests": "only Larimer County refuses this agent; the City answers 200. Name which is which.",
     "refuse automated clients: the City": "the City was never a wall for the honest agent - that was the Chrome costume.",
 }
