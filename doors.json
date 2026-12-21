@@ -1457,7 +1457,7 @@
       "WebTrac, City registration: https://webtrac.fcgov.com/ - Cloudflare \"Just a moment\" 403, and it holds household accounts and card payments. Registering and paying are the person's own acts.",
       "Larimer County: https://www.larimer.gov/ - Cloudflare 403. Covers Horsetooth Reservoir, county closures and the extension farmers market page.",
       "Larimer County applications: https://apps.larimer.org/ - robots.txt sets Disallow: / for User-agent: *.",
-      "Poudre School District athletics: https://www.psdschools.org/programs-services/athletics/high-school-athletics - Cloudflare 403 on this path while /schools answers 200.",
+      "Poudre School District athletics: https://www.psdschools.org/programs-services/athletics/high-school-athletics - Cloudflare 403 from every vantage tested; /schools answers 200 from an ordinary network but 403 from cloud IP.",
       "Poudre Wilderness Volunteers: https://pwv.org/ - robots.txt sets Disallow: / for User-agent: *, allowing only Googlebot and bingbot."
     ],
     "why": [
@@ -1475,7 +1475,7 @@
       },
       {
         "host": "psdschools.org",
-        "what": "403 on the athletics path, 200 on /schools. Do not try to pass a challenge; use MaxPreps and CHSAANow for schedules."
+        "what": "403 on the athletics path from everywhere; /schools is 200 from an ordinary network and 403 from cloud IP. Do not try to pass a challenge - use MaxPreps and CHSAANow for schedules."
       },
       {
         "host": "pwv.org",
@@ -1528,6 +1528,23 @@
         "x.ai"
       ],
       "what": "x.com answers HTTP 200 with a JavaScript shell for every handle, including one that cannot exist. A status code is not evidence an account exists. Verified 19 December 2026 with a deliberately false handle."
+    },
+    "psdschoolsNote": "Path-specific and address-specific. From an ordinary network on 20 December 2026: /schools answers 200, the high-school athletics page answers Cloudflare 403. From Vercel's egress on 21 December 2026: both answer 403. So an agent running in the cloud should treat psdschools.org as closed and say so, while a laptop may read the school pages. Test from where you run, and never retry under a different identity to get a better answer.",
+    "verifiedFromCloudEgress": {
+      "when": "2026-12-21, from this site's own Vercel egress, as fort-collins-agent-index/2.0",
+      "why": "Two claims disagreed about the City and only one vantage point could settle it. Visit Fort Collins had already proved cloud IP space and a browser costume are different reasons.",
+      "answers": [
+        "200 City of Fort Collins event calendar: https://www.fortcollins.gov/Events/Event-Calendar (193,449 b, 710 ms)",
+        "200 Utility outages: https://www.fortcollins.gov/Services/Utilities/Outages (103,595 b, 464 ms)",
+        "200 Council meetings: https://www.fortcollins.gov/Government/City-Council/Council-Meetings (107,595 b, 618 ms)",
+        "200 Gardens at Spring Creek: https://gardens.fortcollins.gov/ (71,233 b, 704 ms)",
+        "403 Poudre School District /schools: Cloudflare here, though it answers 200 from an ordinary network",
+        "403 Poudre School District athletics: Cloudflare from both",
+        "403 Visit Fort Collins event RSS: Access Denied, 394 b - the one claim that was already right",
+        "403 Larimer County: Cloudflare from both",
+        "403 WebTrac: Cloudflare Attention Required from both"
+      ],
+      "rule": "Reachability is a fact about the publisher, the client identity and the address you come from. Publish which vantage a claim was measured from, and when an agent's own probe disagrees with this file, believe the probe and report the drift."
     }
   },
   "companionBot": {
