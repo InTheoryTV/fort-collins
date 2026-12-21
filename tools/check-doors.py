@@ -127,6 +127,16 @@ def is_wall_host(host):
 # genuine local fault should be recorded without blaming a publisher for it.
 NETWORK_UNREACHABLE = ()
 
+# Claims this index has been caught making that are not true, kept as text with the
+# correction. Found by measurement, listed so they cannot come back through a copy-paste
+# from an older file. Reword one of these and its check goes quiet, so keep the phrase and
+# the reason together.
+WRONG_CLAIMS = {
+    "the City's web pages do not": "the City answers 200 to fort-collins-agent-index/2.0 (measured 20 December 2026). Say the GIS answers and stop there.",
+    "both refuse automated requests": "only Larimer County refuses this agent; the City answers 200. Name which is which.",
+    "refuse automated clients: the City": "the City was never a wall for the honest agent - that was the Chrome costume.",
+}
+
 
 def is_local_egress_host(host):
     return any(host == s or host.endswith("." + s) for s in NETWORK_UNREACHABLE)
@@ -446,6 +456,116 @@ def check_repo_consistency():
                         " numbers: inert today, and a silent revert to the old window for anyone who later 'fixes'"
                         " the source to match /api/upcoming.json. Delete the entry."
                     )
+    # --- What the endpoint merges, against what the prose says it merges ---------
+    # A bullet naming a merged publisher is a claim about api/upcoming.mjs. The merged list is
+    # read out of the SOURCES array rather than repeated here, so adding a source to the code
+    # turns into a complaint about prose instead of a second list to maintain. This assertion
+    # exists because three files went on saying ColoradoInfo was merged after it was removed on
+    # 20 December 2026, and one of them still said the payload was "edge-cached an hour".
+    src_text = (ROOT / "api/upcoming.mjs").read_text(encoding="utf-8")
+    block = re.search(r"const SOURCES = \[(.*?)^\];", src_text, re.S | re.M)
+    merged_ids = re.findall(r'id:\s*"([^"]+)"', block.group(1)) if block else []
+    prose_name = {
+        "poudre-libraries": "Poudre Libraries",
+        "csurams": "Colorado State Athletics",
+        "purpose-brewing": "Purpose Brewing",
+        "eventbrite": "Eventbrite",
+    }
+    unknown = [i for i in merged_ids if i not in prose_name]
+    if unknown:
+        problems.append(
+            f"api/upcoming.mjs merges {unknown} and tools/check-doors.py has no prose name for them."
+            " Add one to prose_name, or the merge bullets cannot be checked against the code."
+        )
+    if not merged_ids:
+        problems.append("api/upcoming.mjs: the SOURCES array was not found, so no merge claim anywhere can be checked")
+    merged_names = [prose_name[i] for i in merged_ids if i in prose_name]
+
+    def merges_clause(text):
+        # Take the merge sentence that actually enumerates sources. Files mention the word
+        # "merge" in other places (an asks line, a heading), and "merged" is not a claim
+        # about the list, so match merges/merge only and prefer a clause naming two or more.
+        hits = [m.group(1) for m in re.finditer(r"(?<![A-Za-z])merg(?:es|e)\b(.{0,900}?)\.(?:\s|$)", text, re.S | re.I)]
+        if not hits:
+            return ""
+        return next((c for c in hits if sum(n in c for n in merged_names) >= 2), hits[0])
+
+    for rel in ("index.md", "index.html", "doors.json"):
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        clause = merges_clause(text)
+        if not clause:
+            problems.append(f"{rel}: no sentence describing what the endpoint merges, so a reader is not told what is combined")
+            continue
+        absent = [n for n in merged_names if n not in clause]
+        if absent:
+            problems.append(f"{rel}: the merges sentence omits {absent}, which api/upcoming.mjs does fetch")
+        # Naming a skipped publisher inside the merges clause is honest only when the same
+        # breath says it was skipped: "ColoradoInfo's tag moved to skippedSources" is a
+        # correction, "ColoradoInfo's tag" is a wrong promise about the payload.
+        for name in set(re.findall(r"(ColoradoInfo|Visit Fort Collins|Lincoln Center|The Lyric|Aggie|Comedy Fort|Museum of Discovery|Meetup)", clause)):
+            if "skip" not in clause[clause.index(name):][:200].lower():
+                problems.append(f"{rel}: the merges sentence names {name}, which is not a merged source, and does not say it is skipped")
+
+    # --- Cache length, as the visitor reads it, against the constant --------------
+    smax_h = (code.get("S_MAX_AGE_SECONDS") or 0) // 3600
+    swr_h = (code.get("STALE_WHILE_REVALIDATE_SECONDS") or 0) // 3600
+    word = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 8: "eight", 12: "twelve", 24: "twenty-four"}
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    edge = re.search(r"Edge-cached[^.<]*", html)
+    if not edge:
+        problems.append('index.html: no "Edge-cached" sentence, so the cache window a visitor reads is not asserted against anything')
+    elif smax_h and swr_h:
+        for want in (f"{smax_h} hours", f"{swr_h} hours"):
+            if want not in edge.group(0):
+                problems.append(
+                    f"index.html says {edge.group(0).strip()!r}, which does not carry {want!r};"
+                    f" api/upcoming.mjs is {smax_h} h fresh with {swr_h} h stale-serve."
+                )
+    md = (ROOT / "index.md").read_text(encoding="utf-8")
+    bullet = next((line for line in md.splitlines() if line.startswith("- [Everything on this index")), "")
+    if not bullet:
+        problems.append("index.md: the upcoming.json bullet is gone, so its copy is checked against nothing")
+    for hours in (smax_h, swr_h):
+        spelling = word.get(hours)
+        if spelling and bullet and f"{spelling} hour" not in bullet:
+            problems.append(
+                f"index.md: the upcoming bullet does not say {spelling} hours. The endpoint cache is {hours} h;"
+                " prose quietly lagging a constant is exactly how \"edge-cached an hour\" survived a cache change."
+            )
+
+    # --- The City is readable. Two narrow rules, because a broad one drowns. -------
+    # Measured on 21 December 2026: the first attempt scanned every paragraph that mentions
+    # the City for refusal words. It fired four times - two genuine stale claims and two
+    # sentences that were about WebTrac. A check that cries wolf gets switched off, so these
+    # are narrow on purpose.
+    # Rule 1: claims this index has already been caught making, kept verbatim next to the
+    # correction, the way NEVER_LIST keeps domains. Reword a claim and that one check goes
+    # quiet; it still catches the claim coming back.
+    for phrase, why in WRONG_CLAIMS.items():
+        for rel in ("index.md", "index.html", "README.md", "skill/fort-collins/SKILL.md", "doors.json"):
+            if phrase in (ROOT / rel).read_text(encoding="utf-8"):
+                problems.append(f"{rel}: says {phrase!r}, which is not true - {why}")
+    # Rule 2: an instruction not to fetch, next to the City, with no 200 in sight. Imperative
+    # phrasing is the shape that actually sends an agent away from the best local source.
+    for rel in ("skill/fort-collins/SKILL.md", "index.md", "index.html", "README.md"):
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        for para in re.split(r"\n\s*\n", text):
+            if not re.search(r"(?i)\b(?:do not|don't|never)\s+(?:fetch|read|open)\b", para):
+                continue
+            if not re.search(r"(?i)\bcity\b", para) or "200" in para:
+                continue  # the paragraph that says "the City answers 200" is the corrected text
+            problems.append(
+                f"{rel}: a paragraph tells an agent not to fetch and names the City without ever"
+                f" saying 200 - {re.sub(chr(92)+'s+', ' ', para).strip()[:120]!r}. fortcollins.gov answers"
+                " 200 to fort-collins-agent-index/2.0; steer agents to it, not away from it."
+            )
+    skill = (ROOT / "skill/fort-collins/SKILL.md").read_text(encoding="utf-8")
+    if "fortcollins.gov answers 200" not in skill:
+        problems.append(
+            "skill/fort-collins/SKILL.md no longer states that fortcollins.gov answers 200 to"
+            " fort-collins-agent-index/2.0 - the sentence that keeps the next agent from skipping the City."
+        )
+
     # Every copy of the rules list, in prose and as data.
     for rel, marks in AGENT_RULES.items():
         text = (ROOT / rel).read_text(encoding="utf-8")

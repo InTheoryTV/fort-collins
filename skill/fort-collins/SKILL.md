@@ -80,7 +80,15 @@ active alerts and the NWS alerts API. Handles on X are published as the agencies
 publish them and are not verified by HTTP, because x.com answers 200 to every
 handle. Never present a social post as confirmed on its own.
 
-The index ends with official pages that refuse automated clients: the City,
-WebTrac, Larimer County, PSD, and some venues. They are bookmarks for a person.
-Do not fetch them, do not retry a refusal, do not try to pass a challenge. Give
-the link and say you did not read it.
+The City of Fort Collins reads fine: fortcollins.gov answers 200 to
+fort-collins-agent-index/2.0, including the event calendar, the Recreator, class
+sign-up, Gardens at Spring Creek, council meetings and utility outages. Read it
+and cite the City.
+
+Leave these unread, and they are bookmarks for a person: WebTrac, larimer.gov,
+apps.larimer.org, PSD's athletics pages, and pwv.org. Do not retry a refusal and
+do not try to pass a challenge; give the link and say you did not read it.
+
+psdschools.org/schools is 200 from an ordinary network and 403 from cloud IP
+space. Hand over the link and name the vantage you probed from. Never re-test a
+door under a browser identity to get a better answer.

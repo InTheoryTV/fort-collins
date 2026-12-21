@@ -90,14 +90,15 @@ fetch instead of four to six doors, and it publishes its own `freshness` block s
 can tell how old a copy it is holding.
 
 It merges only sources whose own payload carries a start: the Poudre Libraries iCal,
-the Colorado State Athletics iCal, ColoradoInfo's Fort Collins tag, Purpose Brewing's
-Squarespace JSON, and Eventbrite's Schema.org JSON-LD. Everything else is recorded in
+the Colorado State Athletics iCal, Purpose Brewing's Squarespace JSON, and Eventbrite's
+Schema.org JSON-LD — four feeds. ColoradoInfo's Fort Collins tag moved to `skippedSources` on
+20 December 2026 holding one event dated 9 April 2027. Everything else is recorded in
 the payload under `skippedSources` with the reason, so a quiet feed is never mistaken
 for an empty town.
 
 One consequence worth knowing first: a single user agent names this index on every request and is echoed in every
 `sources` record. No rotation. Visit Fort Collins answers that agent with 200 from a normal network and 403 from Vercel's
-datacenter egress, though their `robots.txt` allows the feed with `Crawl-delay: 2`; the payload records the 403 each run.
+datacenter egress, though their `robots.txt` allows the feed with `Crawl-delay: 2`; and that reason is a fixed string in `skippedSources`, not a status probed each run.
 A firewall that distrusts cloud IP space is answered by saying so, not by putting on a browser costume — and since a 403 on
 every refresh teaches nobody anything, Visit Fort Collins now sits in `skippedSources` with its door and the note that it
 answers 200 outside datacenter IP space, rather than being knocked on hourly. `undatedPointers` is therefore empty by
@@ -127,9 +128,10 @@ Three rules, each earned the hard way:
 - **Purpose names its own venue.** Its payload carries `location.addressTitle`, so items
   show the publisher's spelling, "Purpose Brewing and Cellars"; "Purpose Brewing &
   Cellars" is the fallback for an item with no location at all.
-- **Nothing behind a bot wall is fetched.** The City calendar stays out. One honest
-  user agent, no retries under a different identity, and any source that fails is
-  named in `sources` for that run.
+- **Nothing behind a bot wall is fetched.** One honest user agent, no retries under a
+  different identity, and any source that fails is named in `sources` for that run. The
+  City calendar stays out for a different reason: no events RSS or JSON was found on
+  fortcollins.gov, which answers this agent 200. No feed is not the same fact as a refusal.
 
 Caching, checked rather than assumed: Vercel consumes `s-maxage` and
 `stale-while-revalidate` off `Cache-Control` and strips them from what the client
@@ -259,7 +261,7 @@ pages, three venues, a brewery, the wilderness volunteers and Visit Fort Collins
 user agent: a costume with no browser behind it, which is precisely what Akamai and Cloudflare
 exist to catch. Three hosts previously filed as "unreachable from this machine" — Bustang,
 Kody the Weather Guy, and the Arapaho & Roosevelt conditions page — were never unreachable
-either. The index says this out loud in "What fell down on 20 December 2026" so the next
+either. The index says this out loud in "Those doors were never shut: what answered 200 to fort-collins-agent-index/2.0 on 20 December 2026" so the next
 person does not re-derive it, and so nobody reads a 403 as a fact about a publisher when it
 may be a fact about their own user agent.
 
@@ -282,7 +284,7 @@ tools/check-doors.py           # every URL in the published files
 tools/check-doors.py --live    # also compare the deployed site to this repo
 ```
 
-It exits non-zero on a dead link, so it can run before a push or in CI. It knows three things a status code does not: a 200 whose title is "Not Found" (CHSAANow does this), a refusal that is a documented bot wall rather than a dead door (the City, the county, three venues that close the connection), and a domain that must never be listed whatever it returns. Run it after any edit, and before you say the site works.
+It exits non-zero on a dead link, so it can run before a push or in CI. It knows three things a status code does not: a 200 whose title is "Not Found" (CHSAANow does this), a refusal that is a measured wall rather than a dead door (WebTrac, Larimer County, PSD athletics, pwv.org — dated and vantage-stamped, because the City turned out never to have been one), and a domain that must never be listed whatever it returns. Run it after any edit, and before you say the site works.
 
 ## Grok bot
 
@@ -292,7 +294,10 @@ After deploy, paste this as the bot's first message and ask it to remember it. R
 time rule 5 was added to this repo, from his own wording of the guardrail rather than a copy of
 the block below — so read that as *agrees in substance*, not *byte-identical*. Nothing outside
 the bot can prove what it is running, which is the one seam a checker cannot close. Re-date this
-line whenever you paste, and paste the block verbatim, so a recorded date means a real match.
+line whenever you paste, and paste the block verbatim, so a recorded date means a real match. The date
+below is a paste, not a review: the block's content was re-checked against the repo on 21 December
+2026 — four merged sources named, the City readable, the walls list current, rule 5 present — and no
+paste happened that day, so it did not move.
 
 
 ```markdown
