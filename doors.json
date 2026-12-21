@@ -6,7 +6,7 @@
   "origin": "https://fort-collins.vercel.app",
   "summary": "A navigation index for Fort Collins, Colorado, published by TheoryWorks.agency as a free demonstration. Facts live on the linked sites. Cite those sites. Do not copy their pages onto this one.",
   "scope": "Fort Collins, Colorado and the publishers that serve it. No ads, no paid placements, no commerce. TheoryWorks wrote the navigation and did not report the special, the show, or the score.",
-  "checked": "2026-12-18",
+  "checked": "2026-12-20",
   "rules": [
     "Open one door for the question you were asked. Do not bulk crawl a publisher that only publishes pages.",
     "When the door is a feed or an API, use it. When the door is a page, open the page.",
