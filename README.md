@@ -68,7 +68,9 @@ Everything the site serves is under `/`, and the code behind it is in this repo 
 
 `index.md` and `llms.txt` are the same bytes. Change one, copy it over the other.
 
-19 topics, 114 doors, and 145 URLs published. New since the first cut: trails and river data, breweries,
+19 topics and **158 URLs published** — `tools/check-doors.py` counts them and fails the run if
+this sentence drifts, because the figure before it had already rotted once. New since the first
+cut: trails and river data, breweries,
 museums, markets and local news, and air quality. High school now carries one row
 per school with both publishers' pages instead of a door per school per publisher.
 
@@ -235,12 +237,28 @@ route, its target and its identity.
 
 ## Bots aren't welcome somewhere
 
-The last section of the index, and a `botsNotWelcome` block in `doors.json`, lists
-official pages that refuse automated clients: the City, WebTrac, Larimer County,
-PSD, and a handful of venues. They stay published because a person can open them
-and an agent should stop guessing at a mirror. **Never fetch one, never retry a
-refusal, never try to pass a challenge.** Hand the link over and say you did not
-read it.
+The last section of the index, and a `botsNotWelcome` block in `doors.json`, lists what
+actually refuses an honest automated client: WebTrac, Larimer County, and PSD's athletics
+page, plus Poudre Wilderness Volunteers' `Disallow: /`. They stay published because a person
+can open them and an agent should stop guessing at a mirror. **Never fetch one, never retry a
+refusal, never try to pass a challenge.** Hand the link over and say you did not read it.
+
+That list used to be twelve times longer, and almost all of it was wrong about *why*. On
+20 December 2026 every door in it was re-probed under `fort-collins-agent-index/2.0` — the
+same identity the endpoint and the warmer use — and the City of Fort Collins, PSD's school
+pages, three venues, a brewery, the wilderness volunteers and Visit Fort Collins all answered
+200. What had been refusing them for two days was the checker's old `Mozilla/5.0 ... Chrome/131`
+user agent: a costume with no browser behind it, which is precisely what Akamai and Cloudflare
+exist to catch. Three hosts previously filed as "unreachable from this machine" — Bustang,
+Kody the Weather Guy, and the Arapaho & Roosevelt conditions page — were never unreachable
+either. The index says this out loud in "What fell down on 20 December 2026" so the next
+person does not re-derive it, and so nobody reads a 403 as a fact about a publisher when it
+may be a fact about their own user agent.
+
+Two rules survive the discovery unchanged. Never retry a refusal under a second identity —
+report it instead. And `robots.txt` decides even when the door is open: `apps.larimer.org` and
+`pwv.org` both say `Disallow: /` for `User-agent: *`, and a `Disallow` is an answer, not an
+obstacle.
 
 Three domains are recorded as never-to-be-listed and the checker fails if one
 appears: `snowbankbrewing.com` redirects to an online casino, `poudretrail.org/feed/`

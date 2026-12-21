@@ -83,45 +83,49 @@ def banned(url):
             return why
     return None
 
+# The same identity the endpoint and the warmer use, for the reason the index states in
+# its own first rule: one honest user agent that names the app and points at llms.txt,
+# never a browser costume. An earlier version of this checker sent a Chrome UA on every
+# probe, which is the exact thing this project tells agents not to do; the review caught
+# it on 2026-12-20. Consequence, said out loud so nobody reads it as a regression: hosts
+# that only ever serve browsers now answer 403 to the checker and move into the
+# bot-walled column. That is what an agent will actually meet at those doors. The checker
+# still never retries a refusal under a second identity.
 USER_AGENT = (
-    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-    "(KHTML, like Gecko) Chrome/131.0 Safari/537.33"
+    "fort-collins-agent-index/2.0 (+https://fort-collins.vercel.app/llms.txt; "
+    "TheoryWorks.agency free demonstration)"
 )
 
-# Publishers that refuse datacenter traffic while serving people normally.
-# Verified by hand on 19 December 2026: Akamai 403 on every fortcollins.gov
-# page, and a Cloudflare challenge on the WebTrac host. The school district
-# serves one page to some clients and a challenge to others. If a wall starts
-# answering us, that is fine. A 403 from these hosts is not a dead door.
-# The second group is every host the index publishes in its "bots aren't
-# welcome" section. They are listed for people, and an agent is told to leave
-# them alone, so a refusal from them is the door behaving as documented. Three
-# of them do not answer at all, which a plain checker files as dead.
+# Hosts that refuse an automated client, or publish a stay-out policy, so a refusal
+# from them is the door behaving as documented rather than a rotted link.
+#
+# Re-verified door by door on 20 December 2026 under this index's own user agent, and
+# most of the list fell down. The index's "not welcome" section carries the finding: those
+# hosts were refusing a Chrome costume, not an agent, and they answer 200 to an honest
+# identity. Keeping them here is worse than untidy - classify() treats a wall host's
+# failure as expected, so a stale entry quietly covers up a domain that really has died.
 BOT_WALL_SUFFIXES = (
-    # Publishers verified refusing automated clients on 18 December 2026.
-    "fortcollins.gov",
-    "fcgov.com",
-    "psdschools.org",
-    "myvscloud.com",
-    # Published as "not welcome to bots", so a refusal here is the expectation.
-    "larimer.gov",
-    "bohemianlivemusic.org",
-    "themishawaka.com",
-    "maxlinebrewing.com",
-    "prostbrewing.com",
-    "poudrewildernessvolunteers.org",
+    "fcgov.com",  # WebTrac: Cloudflare "Just a moment", and it holds household accounts
+    "larimer.gov",  # Cloudflare 403; apps.larimer.org also sets `Disallow: /` for `*`
+    "psdschools.org",  # /schools answers 200; the published athletics page is a Cloudflare 403
+    "pwv.org",  # robots.txt: `User-agent: *` then `Disallow: /`, allowing only Googlebot/bingbot
+    "poudrewildernessvolunteers.org",  # redirects to pwv.org, so the same policy applies
+    # Removed today, with the evidence in the index: fortcollins.gov (every page this index
+    # publishes), bohemianlivemusic.org, themishawaka.com, maxlinebrewing.com and
+    # prostbrewing.com all answer 200 to fort-collins-agent-index/2.0. `myvscloud.com` went
+    # too - no door on this index uses it.
 )
 
 
 def is_wall_host(host):
     return any(host == s or host.endswith("." + s) for s in BOT_WALL_SUFFIXES)
 
-# Hosts that do not answer from this machine but answered fully through another
-# network path on 19 December 2026: Bustang and a weather site closed the
-# connection, fs.usda.gov returned 403 here and a whole page elsewhere. One
-# machine's egress is not a publisher's policy, so these are reported and not
-# failed, and they must never be published as "blocked to bots".
-NETWORK_UNREACHABLE = ("ridebustang.com", "kodythewxguy.com", "fs.usda.gov")
+# Nothing, as of 20 December 2026. ridebustang.com, kodythewxguy.com and fs.usda.gov were
+# filed here for a day as "unreachable from this machine", and all three answer 200 to the
+# honest user agent: they were filtering a fake browser, not failing a route. The list
+# itself stays, because one machine's egress is still not a publisher's policy, and a
+# genuine local fault should be recorded without blaming a publisher for it.
+NETWORK_UNREACHABLE = ()
 
 
 def is_local_egress_host(host):
@@ -231,16 +235,24 @@ def classify(url, result):
         )
 
     if status == 0:
+        err = (result.get("error") or "").lower()
+        # A domain that does not resolve is not refusing anyone, wall host or not. This test
+        # comes BEFORE the wall list on purpose: an entry in BOT_WALL_SUFFIXES used to turn a
+        # dead domain into "people still get in", which is how a stale list hides a real one.
+        if "name or service not known" in err or "nodename nor servname" in err or "getaddrinfo" in err:
+            return "dead", result.get("error", "no response")
         if is_wall_host(host):
             return "wall", result.get("error", "no response")
-        err = (result.get("error") or "").lower()
-        # A domain that cannot resolve is a dead door and says so. A TLS handshake
-        # that timed out, a reset pipe, an EOF mid-negotiation: the publisher never
-        # received the question, so it cannot be the answer. Calling that dead
-        # blames a working door for this machine's network, and the USGS stream
-        # gauge took a six second handshake and got called dead for it once.
+        # A TLS handshake that timed out, a reset pipe, an EOF mid-negotiation, a certificate
+        # that will not validate on a flaky path: the publisher never received the question,
+        # so it cannot be the answer. Calling that dead blames a working door for this
+        # machine's network. The USGS stream gauge was once called dead for a six second
+        # handshake, and the farmers market was called dead for a certificate blip on a night
+        # its chain was valid (checked: Let's Encrypt YR2, issued 18 Dec 2026, expires 18 Mar
+        # 2027).
         transport = ("handshake", "timed out", "timeout", "reset by peer", "eof occurred",
-                     "connection aborted", "unable to connect", "temporary failure")
+                     "connection aborted", "unable to connect", "temporary failure",
+                     "certificate", "ssl", "tls")
         if any(p in err for p in transport):
             return "skip", f"no answer from this machine ({result.get('error')}); the connection never completed, so the publisher never answered"
         return "dead", result.get("error", "no response")
@@ -271,6 +283,13 @@ def classify(url, result):
         note = " (this publisher refuses automated clients)" if is_wall_host(host) else ""
         return "wall", f"HTTP {status}{note}"
 
+    if status >= 500:
+        # A server error is the publisher having a bad minute, not an address gone wrong.
+        # The National Park Service conditions page answered 500 today while a person could
+        # open it; filing that as dead would send someone to delete a live link. Skips keep a
+        # bad day visible, and more than a dozen makes the whole run inconclusive.
+        return "skip", f"HTTP {status} from the publisher; a server error is not a wrong address"
+
     return "dead", f"HTTP {status}"
 
 
@@ -281,11 +300,16 @@ def check(url):
         # A head-sized read is not the document. YouTube and Squarespace put the
         # <title> past 64 KB, and a title we never read is not a missing page.
         verdict, detail = classify(url, fetch(url, cap=2_000_000))
-    if verdict in ("dead", "soft"):
+    if verdict in ("dead", "soft", "skip"):
         retry = fetch(url)  # one retry; a shared front door flakes often
         verdict2, detail2 = classify(url, retry)
         if verdict2 == "ok":
             return url, "flaked", f"{detail}, then ok"
+        # A retry that reached a real verdict outranks a transport shrug, in both
+        # directions: a skip that fails DNS twice is genuinely dead, and something filed
+        # dead that shows a 500 on the second look is a skip, not a rotted door.
+        if verdict == "skip" and verdict2 != "skip":
+            return url, verdict2, f"{detail} / {detail2}"
         return url, verdict, detail if verdict == verdict2 else f"{detail} / {detail2}"
     return url, verdict, detail
 
@@ -315,6 +339,56 @@ def compare_live():
             same = live.strip() == local.strip()
         if not same:
             problems.append(f"{name}: deployed copy differs from the repo")
+    return problems
+
+
+FRESHNESS_NAMES = ("S_MAX_AGE_SECONDS", "STALE_WHILE_REVALIDATE_SECONDS", "REBUILD_SLACK_SECONDS")
+
+
+def freshness_constants():
+    """The three freshness numbers, read out of the function source.
+
+    They are written once there on purpose. Every other place that states a freshness
+    number - the payload, the response header, a config file, this README - is a copy,
+    and copies rot. So the checker treats the source as the only authority.
+    """
+    src = (ROOT / "api" / "upcoming.mjs").read_text(encoding="utf-8")
+    code = {}
+    for name in FRESHNESS_NAMES:
+        found = re.search(rf"^const {name} = (\d+);", src, re.M)
+        if found:
+            code[name] = int(found.group(1))
+    return code
+
+
+def check_repo_consistency():
+    """Things inside the repo that can disagree with each other without anything
+    going red on the live site. Each of these was a real defect, found on review."""
+    problems = []
+    conf = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
+    code = freshness_constants()
+    if len(code) != 3:
+        problems.append("api/upcoming.mjs: the freshness constants are not all present, so nothing can be checked against them")
+    for entry in conf.get("headers") or []:
+        source = entry.get("source", "")
+        for h in entry.get("headers") or []:
+            if h.get("key") == "Cache-Control" and source.startswith("/api/upcoming"):
+                want = f"public, s-maxage={code.get('S_MAX_AGE_SECONDS')}, stale-while-revalidate={code.get('STALE_WHILE_REVALIDATE_SECONDS')}"
+                if len(code) == 3 and h.get("value") != want:
+                    problems.append(
+                        f"vercel.json: {source!r} declares {h.get('value')!r} while api/upcoming.mjs says {want!r}."
+                        " The function sets its own Cache-Control, so this entry is dead config carrying wrong"
+                        " numbers: inert today, and a silent revert to the old window for anyone who later 'fixes'"
+                        " the source to match /api/upcoming.json. Delete the entry."
+                    )
+    # A document count is a claim, and this one had already drifted.
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    claimed = re.search(r"(\d+) URLs published", readme)
+    published = len(candidate_urls())
+    if not claimed:
+        problems.append("README.md: no 'N URLs published' claim to check; say it again or drop the sentence")
+    elif int(claimed.group(1)) != published:
+        problems.append(f"README.md claims {claimed.group(1)} URLs published; the index publishes {published}")
     return problems
 
 
@@ -361,14 +435,10 @@ def check_endpoint():
     # Freshness is a published contract, not a feeling. The numbers are written once at
     # the top of api/upcoming.mjs and copied into the payload by the function; both are
     # read here, because a promise kept in two places is a promise that drifts.
-    src = (ROOT / "api" / "upcoming.mjs").read_text(encoding="utf-8")
-    code = {}
-    for name in ("S_MAX_AGE_SECONDS", "STALE_WHILE_REVALIDATE_SECONDS", "REBUILD_SLACK_SECONDS"):
-        found = re.search(rf"^const {name} = (\d+);", src, re.M)
-        if not found:
+    code = freshness_constants()
+    for name in FRESHNESS_NAMES:
+        if name not in code:
             problems.append(f"api/upcoming.mjs: {name} is gone, so the freshness contract has no source of truth")
-        else:
-            code[name] = int(found.group(1))
     fr = payload.get("freshness") or {}
     if not fr:
         problems.append("api/upcoming.json: no freshness block, so an agent cannot tell how old this copy is")
@@ -579,6 +649,10 @@ def main():
     for url, detail in buckets["dead"]:
         print(f"  DEAD  {url}  [{detail}]  <- from {', '.join(sorted(urls[url]))}")
 
+    repo_problems = check_repo_consistency()
+    for problem in repo_problems:
+        print(f"  SELF  {problem}")
+
     live_problems = (compare_live() + check_endpoint() + check_share_card() + check_warmer()) if args.live else []
     for problem in live_problems:
         print(f"  LIVE  {problem}")
@@ -595,7 +669,7 @@ def main():
         print(f"\nInconclusive: {len(buckets['skip'])} doors unreachable from this machine. "
               "That is a network fault here, not a verdict on the publishers. Re-run elsewhere.")
         return 1
-    if buckets["dead"] or buckets["soft"] or live_problems or banned_hits:
+    if buckets["dead"] or buckets["soft"] or live_problems or repo_problems or banned_hits:
         print("Not clean. Fix or remove the lines above before publishing.")
         return 1
     print("Clean. Every link goes where the index says it goes.")

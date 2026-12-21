@@ -137,7 +137,7 @@
           "kind": "json",
           "url": "https://fort-collins.vercel.app/api/upcoming.json",
           "automatedRead": "use",
-          "terms": "One fetch answers what is on tonight or this weekend, instead of four to six doors. It merges Poudre Libraries iCal, Colorado State Athletics iCal, ColoradoInfo's Fort Collins tag, Purpose Brewing's Squarespace JSON, and Eventbrite's own JSON-LD, keeps each publisher's exact permalink, and sorts by the time or day that publisher published. Cached an hour at the edge with a day of stale-serve; days takes 1 to 60, default 14. counts splits withTime from dayOnly. An item whose publisher gave a calendar day and no hour carries date with start, end, and startUtc null: Eventbrite publishes every Fort Collins event that way, a bare YYYY-MM-DD, and reading it as UTC midnight turns a Sunday event into 5 pm Saturday. Same for an iCal VALUE=DATE. Each sources record carries foundInFeed beside items and nextStart when nothing falls in the window, so a thin feed is never read as a broken one: the ColoradoInfo tag feed holds one event and on 19 December 2026 it was 9 April 2027 at The Lincoln Center. Visit Fort Collins is in skippedSources, not sources: their firewall answers this function's requests with 403 from cloud IP space while answering the same user agent 200 from an ordinary network, so this index keeps their door and stops knocking hourly. undatedPointers is empty by design. Pointers only: no price, no description, no ticket link, no image.",
+          "terms": "One fetch answers what is on tonight or this weekend, instead of four to six doors. It merges the Poudre Libraries windowed iCal, the Colorado State Athletics iCal, Purpose Brewing's Squarespace JSON, and Eventbrite's own JSON-LD; ColoradoInfo's Fort Collins tag moved to skippedSources on 20 December 2026 (one event, dated 9 April 2027, nothing in window, 3-8 s to answer), keeps each publisher's exact permalink, and sorts by the time or day that publisher published. Edge-cached three hours with six hours of stale-serve; the payload's own freshness block carries the numbers and the rule for when to distrust the list; days takes 1 to 60, default 14. counts splits withTime from dayOnly. An item whose publisher gave a calendar day and no hour carries date with start, end, and startUtc null: Eventbrite publishes every Fort Collins event that way, a bare YYYY-MM-DD, and reading it as UTC midnight turns a Sunday event into 5 pm Saturday. Same for an iCal VALUE=DATE. Each sources record carries foundInFeed beside items and nextStart when nothing falls in the window, so a thin feed is never read as a broken one: the ColoradoInfo tag feed holds one event and on 19 December 2026 it was 9 April 2027 at The Lincoln Center. Visit Fort Collins is in skippedSources, not sources: their firewall answers this function's requests with 403 from cloud IP space while answering the same user agent 200 from an ordinary network, so this index keeps their door and stops knocking hourly. undatedPointers is empty by design. Pointers only: no price, no description, no ticket link, no image.",
           "cite": "The publisher named on the item, not this index.",
           "parameters": {
             "days": "1 to 60, default 14"
@@ -279,7 +279,7 @@
           "kind": "html",
           "url": "https://www.fortcollins.gov/Events/Event-Calendar",
           "automatedRead": "blocked-for-automated",
-          "terms": "City-organized events only: Council and boards and commissions, arts and culture, recreation, natural areas. Other community events go to Visit Fort Collins, volunteering to the Engage calendar. No events RSS was found on this host. Every fortcollins.gov page refuses an automated request with Akamai 403 Access Denied.",
+          "terms": "City-organized events only: Council and boards and commissions, arts and culture, recreation, natural areas. Other community events go to Visit Fort Collins, volunteering to the Engage calendar. No events RSS was found on this host. Every fortcollins.gov page this index publishes answers 200 to an honestly identified agent, verified 20 December 2026 as fort-collins-agent-index/2.0; a day earlier they answered Akamai 403 to a user agent pretending to be Chrome.",
           "cite": "City of Fort Collins, and keep the event URL."
         },
         {
@@ -293,7 +293,7 @@
         }
       ],
       "gaps": [
-        "A person's browser is the client for every City page. The pages named here were confirmed alive on 18 December 2026 from the publisher's own indexed copies. Do not try to pass the Akamai block."
+        "City pages are open to an agent that names itself: fetch, read, cite the City. Verified 20 December 2026. If one starts refusing you, stop, say so, and report it at the Issues link - never retry wearing a different identity."
       ]
     },
     {
@@ -1108,7 +1108,7 @@
       "id": "civic-services",
       "question": "Trash, parking, council, outages, and how to report something.",
       "gaps": [
-        "Almost all of this is City of Fort Collins, and fortcollins.gov answers an automated request with 403 on every page. Those lines are bookmarks for a person. Never fetch them, never retry, and never submit a service request for someone.",
+        "Almost all of this is City of Fort Collins, and since 20 December 2026 fortcollins.gov answers this index's own user agent with 200 on every page published here. Read the City's pages and cite the City. If a page starts refusing you, say so and report it; never retry under a second identity, and never submit a service request for someone.",
         "The two machine doors are the electric outage layer and the CivicClerk agenda API. Everything else in this topic is a link.",
         "CivicClerk's JSON is not documented as public. One request per question, and if it ever refuses, stop asking."
       ],
@@ -1137,7 +1137,7 @@
           "kind": "html",
           "url": "https://www.fortcollins.gov/Services/Utilities/Outages",
           "automatedRead": "link-only",
-          "terms": "Blocked to automated clients by Akamai.",
+          "terms": "Answers 200 to fort-collins-agent-index/2.0 as of 20 December 2026; read it and cite the City. It refused a browser-costumed client with Akamai 403, which is a fact about the client.",
           "cite": "City of Fort Collins.",
           "blockedForAutomated": true
         },
@@ -1316,7 +1316,7 @@
       "question": "How do I get to Denver or DIA, and is the road or the park open?",
       "gaps": [
         "Bustang and one Front Range site did not answer from this machine on 19 December 2026 while a second network path got a clean 200 with the full schedule. That is a network path, not a bot wall: never conclude a publisher is closed to agents because one machine's egress failed.",
-        "fs.usda.gov answered 403 from this machine and a full page from another. Same caution.",
+        "Nothing here is unreachable any more. fs.usda.gov, ridebustang.com and kodythewxguy.com were filed as \"unreachable from this machine\" on 19 December 2026 and all answer 200 to the honest user agent; one machine's egress is not a publisher's policy, and a fake browser is not a network fault.",
         "Nothing here is a live seat count, and no booking is an agent's to make."
       ],
       "doors": [
@@ -1399,7 +1399,7 @@
           "kind": "html",
           "url": "https://www.fs.usda.gov/r02/arp/conditions",
           "automatedRead": "read-after-robots",
-          "terms": "The Poudre Canyon and Canyon Lakes authority: road status tables by district with update dates, campground seasons and fees, gate dates. Rich, dated, server-rendered. Answered 403 from this machine and a full page from another network on 19 December 2026, so try before you give up, and never rotate identities to get in.",
+          "terms": "The national forest wrapping the west side of the county: fire restrictions, closures, campground status and alert notices, server-rendered with update dates. Answers 200 to an honest agent (it was filed as unreachable here on 19 December 2026 under a browser costume and that was wrong). For a mountain road or a park gate this is not the authority: see COtrip and the RMNP doors above.",
           "cite": "US Forest Service, Arapaho and Roosevelt National Forests."
         },
         {
@@ -1451,82 +1451,60 @@
     }
   ],
   "botsNotWelcome": {
-    "checked": "2026-12-19",
-    "note": "Official Fort Collins pages that a person can open and an automated client cannot, or pages whose robots.txt or terms say stay out. They are here so a person has the official bookmark and an agent knows not to knock: do not fetch these, do not retry them, do not try to pass a challenge. Answer the question another way, or hand the person the link and say why you did not read it.",
+    "checked": "2026-12-20, as fort-collins-agent-index/2.0",
+    "note": "Doors a person can open and an automated client must not push on: they refuse us, or their robots.txt says stay out. Do not fetch these, do not retry them, do not try to pass a challenge. Answer another way, or hand the person the link and say why you did not read it. This list was rebuilt on 20 December 2026 after most of it turned out to be a reaction to a browser costume rather than to an agent; see releasedTodayBelow.",
     "blocked": [
-      "City of Fort Collins event calendar: https://www.fortcollins.gov/Events/Event-Calendar",
-      "The Recreator: https://www.fortcollins.gov/Activities/Recreation/Recreator",
-      "Sign up for classes and events: https://www.fortcollins.gov/Activities/Sign-Up-for-Classes-and-Events",
-      "The Gardens at Spring Creek: https://gardens.fortcollins.gov/",
-      "WebTrac registration: https://webtrac.fcgov.com/",
-      "Larimer County, including Horsetooth Reservoir and county closures: https://www.larimer.gov/",
-      "Larimer County applications: https://apps.larimer.org/",
-      "Poudre School District athletics: https://www.psdschools.org/programs-services/athletics/high-school-athletics",
-      "Access Fort Collins, 311: https://www.fortcollins.gov/AccessFortCollins",
-      "Timberline Recycling Center: https://www.fortcollins.gov/Services/Trash-and-Recycling/Timberline-Recycling-Center",
-      "Where to park: https://www.fortcollins.gov/Services/Parking/Where-to-Park",
-      "City Council meetings: https://www.fortcollins.gov/Government/City-Council/Council-Meetings",
-      "Utilities outages: https://www.fortcollins.gov/Services/Utilities/Outages"
+      "WebTrac, City registration: https://webtrac.fcgov.com/ - Cloudflare \"Just a moment\" 403, and it holds household accounts and card payments. Registering and paying are the person's own acts.",
+      "Larimer County: https://www.larimer.gov/ - Cloudflare 403. Covers Horsetooth Reservoir, county closures and the extension farmers market page.",
+      "Larimer County applications: https://apps.larimer.org/ - robots.txt sets Disallow: / for User-agent: *.",
+      "Poudre School District athletics: https://www.psdschools.org/programs-services/athletics/high-school-athletics - Cloudflare 403 on this path while /schools answers 200.",
+      "Poudre Wilderness Volunteers: https://pwv.org/ - robots.txt sets Disallow: / for User-agent: *, allowing only Googlebot and bingbot."
     ],
     "why": [
-      {
-        "host": "fortcollins.gov and fcgov.com",
-        "what": "Akamai answers an automated request with 403 Access Denied on every page."
-      },
       {
         "host": "webtrac.fcgov.com",
         "what": "Cloudflare challenge, and the system holds household accounts and card payments. Never log in for a person."
       },
       {
         "host": "larimer.gov",
-        "what": "Cloudflare 403."
+        "what": "Cloudflare 403 to an honest agent."
       },
       {
         "host": "apps.larimer.org",
-        "what": "robots.txt sets Disallow: / for User-agent: *."
+        "what": "robots.txt sets Disallow: / for User-agent: *. Policy, not a malfunction."
       },
       {
         "host": "psdschools.org",
-        "what": "Cloudflare challenge from some clients and a real page from others. Do not try to pass a challenge."
+        "what": "403 on the athletics path, 200 on /schools. Do not try to pass a challenge; use MaxPreps and CHSAANow for schedules."
+      },
+      {
+        "host": "pwv.org",
+        "what": "robots.txt: User-agent: * / Disallow: /, allow Googlebot and bingbot only. Respect it even though the door answers."
       }
     ],
-    "unfriendlyToBots": [
-      {
-        "name": "Washington's Rock Club",
-        "url": "https://bohemianlivemusic.org/",
-        "what": "Refuses the connection."
-      },
-      {
-        "name": "The Mishawaka",
-        "url": "https://themishawaka.com/",
-        "what": "Refuses the connection."
-      },
-      {
-        "name": "Maxline Brewing",
-        "url": "https://maxlinebrewing.com/",
-        "what": "Refuses the connection."
-      },
-      {
-        "name": "Prost Brewing",
-        "url": "https://prostbrewing.com/",
-        "what": "403."
-      },
+    "readAnyway": [
       {
         "name": "The Music District calendar",
         "url": "https://www.themusicdistrict.org/calendar",
-        "what": "JavaScript shell to an HTTP client, on Squarespace robots that name and block AI crawlers."
-      },
-      {
-        "name": "Poudre Wilderness Volunteers",
-        "url": "https://poudrewildernessvolunteers.org/",
-        "what": "robots.txt sets Disallow: / for User-agent: *, allowing only Googlebot and bingbot."
-      },
-      {
-        "name": "Larimer County farmers market page",
-        "url": "https://www.larimer.gov/extension/larimer-county-farmers-market",
-        "what": "Cloudflare 403, like the rest of larimer.gov."
+        "what": "Answers 200 with a client-rendered Squarespace calendar. robots.txt names about thirty individual AI crawlers (anthropic-ai, Amazonbot, AI2Bot and others) while User-agent: * is allowed except /config, /search and /account. If you are one of the named bots, that block is your answer; if you are not, cite the publisher and remember the calendar needs a browser to render."
       }
     ],
+    "releasedTodayBelow": {
+      "what": "Re-probed 2026-12-20 under this index's own user agent and answered 200, so they are ordinary doors again, listed in their topics:",
+      "hosts": [
+        "www.fortcollins.gov and gardens.fortcollins.gov",
+        "www.psdschools.org",
+        "bohemianlivemusic.org",
+        "themishawaka.com",
+        "maxlinebrewing.com",
+        "prostbrewing.com",
+        "www.visitftcollins.com",
+        "ridebustang.com",
+        "kodythewxguy.com",
+        "www.fs.usda.gov"
+      ],
+      "lesson": "They were refusing a user agent that claimed to be Chrome 131 with no browser behind it, which is exactly what Akamai and Cloudflare exist to catch. One honest string naming the app and pointing at llms.txt got a real page every time. Never retry a refusal under a second identity: report it."
+    },
     "notListedBecauseBroken": [
       {
         "name": "Snowbank Brewing",
@@ -1550,15 +1528,6 @@
         "x.ai"
       ],
       "what": "x.com answers HTTP 200 with a JavaScript shell for every handle, including one that cannot exist. A status code is not evidence an account exists. Verified 19 December 2026 with a deliberately false handle."
-    },
-    "networkNotBotWall": {
-      "checked": "2026-12-19",
-      "hosts": [
-        "ridebustang.com",
-        "kodythewxguy.com",
-        "www.fs.usda.gov"
-      ],
-      "what": "These failed from this machine (connection closed, or 403 for fs.usda.gov) and returned a full page through a second network path on 19 December 2026. One machine's egress is not a publisher's policy. Re-check from elsewhere before publishing a refusal claim, and never rotate user agents."
     }
   },
   "companionBot": {

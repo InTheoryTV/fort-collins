@@ -24,15 +24,6 @@
           "value": "text/markdown; charset=utf-8"
         }
       ]
-    },
-    {
-      "source": "/api/upcoming",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, s-maxage=3600, stale-while-revalidate=86400"
-        }
-      ]
     }
   ],
   "rewrites": [

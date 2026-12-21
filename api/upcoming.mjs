@@ -192,6 +192,17 @@ function fromICal(body, source) {
 // here is Denver: 20260409T190000 means 7 pm in Fort Collins, not 7 pm in UTC.
 // Guessing wrong is off by six or seven hours, which is how a 7 pm show becomes
 // a noon show, so both shapes are handled and labelled.
+//
+// WARNING, and read it before adding a source: "the publisher's zone is Denver" is a
+// decision about THIS index's scope, not a property of iCal. Every source here is a Fort
+// Collins or Colorado publisher, so treating a floating or TZID-less time as Denver wall
+// clock is right for all four of them and quietly wrong for anyone else - a feed from Salt
+// Lake City or Chicago would be shifted by an hour or two with nothing complaining, and a
+// shifted time is exactly the bug class this file has already been burned by once (UTC
+// midnight making every Sunday event a Saturday 5 pm). Do not add a non-local feed to this
+// function. If one is ever needed, the publisher's zone must be carried per source and
+// passed in, and a floating time from a source with no declared zone should be published as
+// a date with no hour rather than guessed at.
 function resolveICal(raw) {
   const m = String(raw).match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?)?Z?$/);
   if (!m) return [null, null];
