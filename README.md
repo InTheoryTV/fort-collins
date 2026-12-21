@@ -76,7 +76,7 @@ Everything the site serves is under `/`, and the code behind it is in this repo 
 
 `index.md` and `llms.txt` are the same bytes. Change one, copy it over the other.
 
-19 topics and **157 URLs published** — `tools/check-doors.py` counts them and fails the run if
+19 topics and **160 URLs published** — `tools/check-doors.py` counts them and fails the run if
 this sentence drifts, because the figure before it had already rotted once. New since the first
 cut: trails and river data, breweries,
 museums, markets and local news, and air quality. High school now carries one row
@@ -287,6 +287,13 @@ It exits non-zero on a dead link, so it can run before a push or in CI. It knows
 ## Grok bot
 
 After deploy, paste this as the bot's first message and ask it to remember it. Replace the origin if the production hostname differs.
+
+**Recorded paste: 20 December 2026.** The user updated the live bot's own directions around the
+time rule 5 was added to this repo, from his own wording of the guardrail rather than a copy of
+the block below — so read that as *agrees in substance*, not *byte-identical*. Nothing outside
+the bot can prove what it is running, which is the one seam a checker cannot close. Re-date this
+line whenever you paste, and paste the block verbatim, so a recorded date means a real match.
+
 
 ```markdown
 You are the Fort Collins guide for TheoryWorks.agency.

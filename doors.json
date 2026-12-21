@@ -277,9 +277,9 @@
           "publisher": "City of Fort Collins",
           "name": "Event calendar",
           "kind": "html",
-          "url": "https://www.fortcollins.gov/Events/Event-Calendar",
+          "url": "https://www.fortcollins.gov/Event-Folder/Event-Calendar",
           "automatedRead": "blocked-for-automated",
-          "terms": "City-organized events only: Council and boards and commissions, arts and culture, recreation, natural areas. Other community events go to Visit Fort Collins, volunteering to the Engage calendar. No events RSS was found on this host. Every fortcollins.gov page this index publishes answers 200 to an honestly identified agent, verified 20 December 2026 as fort-collins-agent-index/2.0; a day earlier they answered Akamai 403 to a user agent pretending to be Chrome.",
+          "terms": "City-organized events only: Council and boards and commissions, arts and culture, recreation, natural areas. Other community events go to Visit Fort Collins, volunteering to the Engage calendar. No events RSS was found on this host. Canonical path is /Event-Folder/Event-Calendar; /Events/Event-Calendar is an alias that 302s to it (measured 20 December 2026, the direction does not reverse). Every fortcollins.gov page this index publishes answers 200 to an honestly identified agent, verified 20 December 2026 as fort-collins-agent-index/2.0; a day earlier they answered Akamai 403 to a user agent pretending to be Chrome.",
           "cite": "City of Fort Collins, and keep the event URL."
         },
         {
@@ -1145,9 +1145,9 @@
           "publisher": "City of Fort Collins",
           "name": "Access Fort Collins, report an issue",
           "kind": "html",
-          "url": "https://www.fortcollins.gov/AccessFortCollins",
+          "url": "https://fortcollinsco.citysourced.com/",
           "automatedRead": "link-only",
-          "terms": "311. Redirects to the CitySource portal. Blocked to automated clients. Reporting an issue is the person's move, never the agent's: no submitting, no form-filling, no account.",
+          "terms": "The City's 311 report app. /AccessFortCollins on fortcollins.gov 302s through /Government/Contact-Us/Access-Fort-Collins and lands here, so this door is the destination rather than the alias. Filing, following up and closing a report are the person's own acts. For a readable City contact page use https://www.fortcollins.gov/Government/Contact-Us.",
           "cite": "City of Fort Collins.",
           "blockedForAutomated": true
         },
@@ -1529,12 +1529,12 @@
       ],
       "what": "x.com answers HTTP 200 with a JavaScript shell for every handle, including one that cannot exist. A status code is not evidence an account exists. Verified 19 December 2026 with a deliberately false handle."
     },
-    "psdschoolsNote": "Path-specific and address-specific. From an ordinary network on 20 December 2026: /schools answers 200, the high-school athletics page answers Cloudflare 403. From Vercel's egress on 21 December 2026: both answer 403. So an agent running in the cloud should treat psdschools.org as closed and say so, while a laptop may read the school pages. Test from where you run, and never retry under a different identity to get a better answer.",
+    "psdschoolsNote": "Path-specific and address-specific. From an ordinary network on 20 December 2026: /schools answers 200, the high-school athletics page answers Cloudflare 403. From Vercel's egress on 20 December 2026, about 21:50 Denver: both answer 403. So an agent running in the cloud should treat psdschools.org as closed and say so, while a laptop may read the school pages. Test from where you run, and never retry under a different identity to get a better answer.",
     "verifiedFromCloudEgress": {
-      "when": "2026-12-21, from this site's own Vercel egress, as fort-collins-agent-index/2.0",
+      "when": "2026-12-20, about 21:50 Denver (04:50 UTC), from this site's own Vercel egress, as fort-collins-agent-index/2.0",
       "why": "Two claims disagreed about the City and only one vantage point could settle it. Visit Fort Collins had already proved cloud IP space and a browser costume are different reasons.",
       "answers": [
-        "200 City of Fort Collins event calendar: https://www.fortcollins.gov/Events/Event-Calendar (193,449 b, 710 ms)",
+        "200 City of Fort Collins event calendar: https://www.fortcollins.gov/Event-Folder/Event-Calendar (reached through the /Events alias, a 302; 193,449 b, 710 ms)",
         "200 Utility outages: https://www.fortcollins.gov/Services/Utilities/Outages (103,595 b, 464 ms)",
         "200 Council meetings: https://www.fortcollins.gov/Government/City-Council/Council-Meetings (107,595 b, 618 ms)",
         "200 Gardens at Spring Creek: https://gardens.fortcollins.gov/ (71,233 b, 704 ms)",

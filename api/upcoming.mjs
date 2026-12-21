@@ -89,7 +89,7 @@ const SKIPPED = [
   { id: "fort-collins-live", publisher: "Fort Collins Live", reason: "Aggregator HTML." },
   { id: "hoppenings", publisher: "Hoppenings", reason: "Aggregator HTML, about 845 KB." },
   { id: "meetup", publisher: "Meetup", reason: "No bulk export." },
-  { id: "city-of-fort-collins", publisher: "City of Fort Collins", reason: "Not a refusal - that was a browser costume, and this line was wrong. Measured 21 December 2026 from this function's own egress: the event calendar, utility outages, council meetings and the Gardens at Spring Creek all answer 200 to fort-collins-agent-index/2.0, and they answer 200 from an ordinary network too. It is skipped because there is nothing to merge: no events RSS or JSON was ever found on fortcollins.gov, so its calendar is a page to open and read, not a stream to poll. The machine-readable City doors that do exist are the CivicClerk API and the open-data endpoints, both published in llms.txt." },
+  { id: "city-of-fort-collins", publisher: "City of Fort Collins", reason: "Not a refusal - that was a browser costume, and this line was wrong. Measured on 20 December 2026 (about 21:50 Denver) from this function's own egress: the event calendar, utility outages, council meetings and the Gardens at Spring Creek all answer 200 to fort-collins-agent-index/2.0, and they answer 200 from an ordinary network too. It is skipped because there is nothing to merge: no events RSS or JSON was ever found on fortcollins.gov, so its calendar is a page to open and read, not a stream to poll. The machine-readable City doors that do exist are the CivicClerk API and the open-data endpoints, both published in llms.txt." },
   { id: "statewide-feeds", publisher: "Various", reason: "Out of scope: this file answers Fort Collins." },
   {
     id: "coloradoinfo",
@@ -102,7 +102,7 @@ const SKIPPED = [
     id: "visitftcollins",
     publisher: "Visit Fort Collins",
     door: "https://www.visitftcollins.com/event/rss/",
-    reason: "Their firewall answers this function's requests with 403 from cloud IP space, while answering the same user agent 200 from an ordinary network. Verified 19 December 2026 and re-measured from this function's own egress on 21 December 2026: 403 Access Denied, 394 bytes, 201 ms. So this file stops knocking every hour and keeps the door here instead. If you run an agent somewhere else, test it from where you run - the answer genuinely depends on the address you come from.",
+    reason: "Their firewall answers this function's requests with 403 from cloud IP space, while answering the same user agent 200 from an ordinary network. Verified 19 December 2026 and re-measured from this function's own egress on 20 December 2026, about 21:50 Denver: 403 Access Denied, 394 bytes, 201 ms. So this file stops knocking every hour and keeps the door here instead. If you run an agent somewhere else, test it from where you run - the answer genuinely depends on the address you come from.",
     stillFor: "You, from anywhere that is not a datacenter: the RSS answers 200 to an honest user agent outside cloud IP space, 30 items, no event dates. Cite Visit Fort Collins and keep the event permalink.",
   },
 ];

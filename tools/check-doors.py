@@ -396,6 +396,36 @@ def freshness_constants():
     return code
 
 
+def report_hops(urls):
+    """Where a published door redirects, without following it.
+
+    Advisory only, on purpose. A link that moves is not a broken link, and for some doors the
+    redirect IS the destination - a report app, a timed-entry booking. Opt-in because it doubles
+    the requests, and it exists because a door that hops to a different host is a claim worth
+    re-reading now and then: the City's `/AccessFortCollins` hopped twice and left the City's own
+    site, and `/Events/Event-Calendar` turned out to be the alias of `/Event-Folder/Event-Calendar`
+    - which is how one line of this index ended up describing a redirect backwards while warning
+    other people about remembered paths.
+    """
+    from urllib.parse import urljoin
+
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, response):
+            return None
+
+    opener = urllib.request.build_opener(NoRedirect, urllib.request.HTTPSHandler(context=CTX))
+    moved = []
+    for url in sorted(urls):
+        try:
+            opener.open(urllib.request.Request(url, headers={"User-Agent": USER_AGENT}), timeout=25).close()
+        except urllib.error.HTTPError as exc:
+            if exc.code in (301, 302, 303, 307, 308) and exc.headers.get("Location"):
+                moved.append((url, exc.code, urljoin(url, exc.headers["Location"])))
+        except Exception:
+            continue  # transport failures are already reported by the main pass
+    return moved
+
+
 def check_repo_consistency():
     """Things inside the repo that can disagree with each other without anything
     going red on the live site. Each of these was a real defect, found on review."""
@@ -675,6 +705,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--live", action="store_true", help="also compare the deployed site")
     ap.add_argument("--quiet", action="store_true", help="only print problems")
+    ap.add_argument("--hops", action="store_true", help="also report where each door redirects (doubles the requests)")
     args = ap.parse_args()
 
     urls = candidate_urls()
@@ -706,6 +737,16 @@ def main():
         print(f"  SOFT  {url}  [{detail}]")
     for url, detail in buckets["dead"]:
         print(f"  DEAD  {url}  [{detail}]  <- from {', '.join(sorted(urls[url]))}")
+
+    if args.hops:
+        from urllib.parse import urlparse
+
+        moved = report_hops(urls)
+        off_site = [m for m in moved if urlparse(m[2]).netloc != urlparse(m[0]).netloc]
+        for url, code, target in moved:
+            print(f"  HOP   {code} {url}\n         -> {target}")
+        print(f"\n{len(moved)} of {len(urls)} doors redirect, {len(off_site)} of them onto a different host."
+              " Advisory, not a verdict: for some doors the destination is the point.")
 
     repo_problems = check_repo_consistency()
     for problem in repo_problems:
