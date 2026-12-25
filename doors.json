@@ -1754,6 +1754,12 @@
         "403 WebTrac: Cloudflare Attention Required from both"
       ],
       "rule": "Reachability is a fact about the publisher, the client identity and the address you come from. Publish which vantage a claim was measured from, and when an agent's own probe disagrees with this file, believe the probe and report the drift."
+    },
+    "siteGroundCloudEgress20261225": {
+      "what": "Three Fort Collins hosts sit behind SiteGround - bohemianlivemusic.org, wolverinefarm.org and fcsymphony.org - and at least one other cloud IP range gets HTTP 202 with 'SG-Captcha: challenge' and an HTML body while a residential address gets 200.",
+      "measured": "Four consecutive rebuilds of /api/upcoming.json from this site's own Vercel egress on 25 December 2026: bohemianlivemusic.org and www.wolverinefarm.org both answered 200 with application/json and no SG-Captcha header, 995 ms and 56 ms. So both Tribe feeds are merged. fcsymphony.org answered 200 here too, but it is an HTML door for a different reason - its wp/v2/event items carry post dates, not concert dates.",
+      "handling": "/api/upcoming.json requires status 200 AND a JSON content type from these two sources. A 202, a challenge under a friendly 200, or any non-JSON body becomes a stated reason in sources with its status and content type; nothing is parsed from HTML and no request is retried under a different identity. If the feeds start being challenged from here, the rebuild still succeeds on the other eight and the record says why.",
+      "lesson": "This is the same finding as the Chrome-costume one, from the other end: a status code is a fact about the publisher, the client identity AND the address you come from. Neither 'it is 200' nor 'it is 202' is a permanent fact about SiteGround."
     }
   },
   "companionBot": {
