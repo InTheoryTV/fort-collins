@@ -471,6 +471,10 @@ def check_repo_consistency():
         "csurams": "Colorado State Athletics",
         "purpose-brewing": "Purpose Brewing",
         "eventbrite": "Eventbrite",
+        "ace-gilletts": "Ace Gillett's",
+        "tectonic-brewing": "Tectonic Brewing",
+        "comedy-brewers": "Comedy Brewers",
+        "intersect-brewing": "Intersect Brewing",
     }
     unknown = [i for i in merged_ids if i not in prose_name]
     if unknown:
@@ -482,35 +486,61 @@ def check_repo_consistency():
         problems.append("api/upcoming.mjs: the SOURCES array was not found, so no merge claim anywhere can be checked")
     merged_names = [prose_name[i] for i in merged_ids if i in prose_name]
 
-    def merges_clause(text):
-        # Take the merge sentence that actually enumerates sources. Files mention the word
-        # "merge" in other places (an asks line, a heading), and "merged" is not a claim
-        # about the list, so match merges/merge only and prefer a clause naming two or more.
-        hits = [m.group(1) for m in re.finditer(r"(?<![A-Za-z])merg(?:es|e)\b(.{0,900}?)\.(?:\s|$)", text, re.S | re.I)]
-        if not hits:
-            return ""
-        return next((c for c in hits if sum(n in c for n in merged_names) >= 2), hits[0])
-
-    for rel in ("index.md", "index.html", "doors.json"):
+    word = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 8: "eight", 12: "twelve", 24: "twenty-four"}
+    word_for = word.get
+    # Spelled-out numerals, so prose that says "eight feeds" can be held against a list
+    # that is eight long. Extend it if the window or the source count ever needs another word.
+    def endpoint_copy(rel):
+        """The paragraph in each file that describes what the endpoint merges."""
         text = (ROOT / rel).read_text(encoding="utf-8")
-        clause = merges_clause(text)
-        if not clause:
-            problems.append(f"{rel}: no sentence describing what the endpoint merges, so a reader is not told what is combined")
+        if rel == "index.md":
+            return next((l for l in text.splitlines() if l.startswith("- [Everything on this index")), "")
+        if rel == "index.html":
+            hits = [li for li in re.findall(r"<li>([\s\S]*?)</li>", text) if "upcoming.json" in li and "erge" in li]
+            return hits[0] if hits else ""
+        if rel == "doors.json":
+            data = json.loads(text)
+            for topic in data["topics"]:
+                for door in topic.get("doors", []):
+                    if door.get("url", "").endswith("/api/upcoming.json"):
+                        return door.get("terms", "")
+            return ""
+        # README: the paragraph that enumerates the merged feeds. Line-wrapped prose means
+        # "Poudre Libraries" can contain a newline, so match on collapsed whitespace.
+        for para in re.split(r"\n\s*\n", text):
+            flat = re.sub(r"\s+", " ", para)
+            if "merges" in flat.lower() and "Poudre Libraries" in flat:
+                return flat
+        return ""
+
+    for rel in ("index.md", "index.html", "doors.json", "README.md"):
+        copy = endpoint_copy(rel)
+        if not copy:
+            problems.append(f"{rel}: no description of the endpoint was found, so nothing here checks what it merges")
             continue
-        absent = [n for n in merged_names if n not in clause]
+        absent = [n for n in merged_names if n not in copy]
         if absent:
-            problems.append(f"{rel}: the merges sentence omits {absent}, which api/upcoming.mjs does fetch")
-        # Naming a skipped publisher inside the merges clause is honest only when the same
-        # breath says it was skipped: "ColoradoInfo's tag moved to skippedSources" is a
-        # correction, "ColoradoInfo's tag" is a wrong promise about the payload.
-        for name in set(re.findall(r"(ColoradoInfo|Visit Fort Collins|Lincoln Center|The Lyric|Aggie|Comedy Fort|Museum of Discovery|Meetup)", clause)):
-            if "skip" not in clause[clause.index(name):][:200].lower():
-                problems.append(f"{rel}: the merges sentence names {name}, which is not a merged source, and does not say it is skipped")
+            problems.append(f"{rel}: the endpoint copy omits {absent}, which api/upcoming.mjs does fetch")
+        # The count is the sentence a reader trusts most and a source change forgets first.
+        count_word = word_for(len(merged_ids))
+        if count_word and f"{count_word} feed" not in copy:
+            problems.append(
+                f"{rel}: the endpoint copy does not say \"{count_word} feeds\"; api/upcoming.mjs merges "
+                f"{len(merged_ids)}. This is the sentence that stayed \"four\" after the cache sentence "
+                "already said \"an hour\" - both were prose, neither was checked."
+            )
+        # Naming a skipped publisher inside the same breath is honest only when the copy says
+        # it was skipped: "ColoradoInfo's tag moved to skippedSources" is a correction,
+        # "ColoradoInfo's tag" is a wrong promise about the payload.
+        for name in set(re.findall(r"(ColoradoInfo|Visit Fort Collins|Lincoln Center|The Lyric|Aggie|Comedy Fort|Museum of Discovery|Meetup|OpenStage|Haunted Game)", copy)):
+            at = copy.find(name)
+            near = copy[max(0, at - 260): at + 260].lower()
+            if "skip" not in near:
+                problems.append(f"{rel}: the endpoint copy names {name}, which is not a merged source, and does not say it is skipped")
 
     # --- Cache length, as the visitor reads it, against the constant --------------
     smax_h = (code.get("S_MAX_AGE_SECONDS") or 0) // 3600
     swr_h = (code.get("STALE_WHILE_REVALIDATE_SECONDS") or 0) // 3600
-    word = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 8: "eight", 12: "twelve", 24: "twenty-four"}
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     edge = re.search(r"Edge-cached[^.<]*", html)
     if not edge:

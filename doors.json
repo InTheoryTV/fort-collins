@@ -6,7 +6,7 @@
   "origin": "https://fort-collins.vercel.app",
   "summary": "A navigation index for Fort Collins, Colorado, published by TheoryWorks.agency as a free demonstration. Facts live on the linked sites. Cite those sites. Do not copy their pages onto this one.",
   "scope": "Fort Collins, Colorado and the publishers that serve it. No ads, no paid placements, no commerce. TheoryWorks wrote the navigation and did not report the special, the show, or the score.",
-  "checked": "2026-12-20",
+  "checked": "2026-12-25",
   "rules": [
     "Open one door for the question you were asked. Do not bulk crawl a publisher that only publishes pages.",
     "When the door is a feed or an API, use it. When the door is a page, open the page.",
@@ -138,7 +138,7 @@
           "kind": "json",
           "url": "https://fort-collins.vercel.app/api/upcoming.json",
           "automatedRead": "use",
-          "terms": "One fetch answers what is on tonight or this weekend, instead of four to six doors. It merges the Poudre Libraries windowed iCal, the Colorado State Athletics iCal, Purpose Brewing's Squarespace JSON, and Eventbrite's own JSON-LD; ColoradoInfo's Fort Collins tag moved to skippedSources on 20 December 2026 (one event, dated 9 April 2027, nothing in window, 3-8 s to answer), keeps each publisher's exact permalink, and sorts by the time or day that publisher published. Edge-cached three hours with six hours of stale-serve; the payload's own freshness block carries the numbers and the rule for when to distrust the list; days takes 1 to 60, default 14. counts splits withTime from dayOnly. An item whose publisher gave a calendar day and no hour carries date with start, end, and startUtc null: Eventbrite publishes every Fort Collins event that way, a bare YYYY-MM-DD, and reading it as UTC midnight turns a Sunday event into 5 pm Saturday. Same for an iCal VALUE=DATE. Each sources record carries foundInFeed beside items and nextStart when nothing falls in the window, so a thin feed is never read as a broken one: the ColoradoInfo tag feed holds one event and on 19 December 2026 it was 9 April 2027 at The Lincoln Center. Visit Fort Collins is in skippedSources, not sources: their firewall answers this function's requests with 403 from cloud IP space while answering the same user agent 200 from an ordinary network, so this index keeps their door and stops knocking hourly. undatedPointers is empty by design. Pointers only: no price, no description, no ticket link, no image.",
+          "terms": "One fetch answers what is on tonight or this weekend, instead of four to six doors. It merges eight feeds: the Poudre Libraries windowed iCal, the Colorado State Athletics iCal, Purpose Brewing's Squarespace JSON, Eventbrite's own JSON-LD, Ace Gillett's iCal (TZID=America/Denver on every event, so no clock is inferred), Tectonic Brewing's Schema.org Event markup (their per-event .ics files publish 00:00:00Z for evening events and are deliberately unused), Comedy Brewers' Squarespace JSON (a troupe, not a room: each item's venue comes from its own location), and Intersect Brewing's Squarespace JSON. The four rooms joined on 25 December 2026, each read with this agent after its robots.txt was read;  ColoradoInfo's Fort Collins tag moved to skippedSources on 20 December 2026 (one event, dated 9 April 2027, nothing in window, 3-8 s to answer), keeps each publisher's exact permalink, and sorts by the time or day that publisher published. Edge-cached three hours with six hours of stale-serve; the payload's own freshness block carries the numbers and the rule for when to distrust the list; days takes 1 to 60, default 14. counts splits withTime from dayOnly. An item whose publisher gave a calendar day and no hour carries date with start, end, and startUtc null: Eventbrite publishes every Fort Collins event that way, a bare YYYY-MM-DD, and reading it as UTC midnight turns a Sunday event into 5 pm Saturday. Same for an iCal VALUE=DATE. Each sources record carries foundInFeed beside items and nextStart when nothing falls in the window, so a thin feed is never read as a broken one: the ColoradoInfo tag feed holds one event and on 19 December 2026 it was 9 April 2027 at The Lincoln Center. Visit Fort Collins is in skippedSources, not sources: their firewall answers this function's requests with 403 from cloud IP space while answering the same user agent 200 from an ordinary network, so this index keeps their door and stops knocking hourly. undatedPointers is empty by design. Pointers only: no price, no description, no ticket link, no image.",
           "cite": "The publisher named on the item, not this index.",
           "parameters": {
             "days": "1 to 60, default 14"
@@ -207,6 +207,96 @@
           "automatedRead": "read-after-robots",
           "terms": "Seasonal hub page, server-rendered with dated events. Their /play/calendar and /do are JavaScript shells: an HTTP client gets the chrome and no events, so do not report an empty calendar as no events.",
           "cite": "Downtown Fort Collins."
+        },
+        {
+          "publisher": "Colorado Bar Music",
+          "name": "Fort Collins live-music directory",
+          "kind": "html",
+          "url": "https://coloradobarmusic.com/city/fort-collins",
+          "automatedRead": "read-after-robots",
+          "terms": "A directory of stages, not a venue. Their robots.txt welcomes AI agents on the HTML pages and disallows /api/ and any *.ics, so read the page and take nothing from the API. Measured 200, 168,248 bytes. This is the open door for rooms whose own sites are JavaScript shells: Konstruct, The Atrium, Surfside 7, Sound Bar. Every one of these answered 200 to fort-collins-agent-index/2.0 on 25 December 2026 with robots.txt read first.",
+          "cite": "Colorado Bar Music for the listing, and the venue named on it."
+        },
+        {
+          "publisher": "Avogadro's Number",
+          "name": "Avogadro's Number events",
+          "kind": "html",
+          "url": "https://avogadros.com/fort-collins-avogadro-s-number-events",
+          "automatedRead": "read-after-robots",
+          "terms": "Server-rendered SpotApps page: the add-to-calendar blocks carry America/Denver times that reach an HTTP client without JavaScript. Measured 200, 154,295 bytes. Check for a CLOSED notice before you promise a night - the holiday closures are posted on the page, not in a feed. Every one of these answered 200 to fort-collins-agent-index/2.0 on 25 December 2026 with robots.txt read first.",
+          "cite": "Avogadro's Number."
+        },
+        {
+          "publisher": "The Elizabeth Hotel",
+          "name": "Events calendar, Magic Rat and Sunset Lounge",
+          "kind": "html",
+          "url": "https://www.theelizabethcolorado.com/the-hotel/events-calendar/",
+          "automatedRead": "read-after-robots",
+          "terms": "One calendar for both rooms in the hotel: Magic Rat and Sunset Lounge. Measured 200, 141,358 bytes. Name the room when you answer - a listener asking about one is not asking about the other. Every one of these answered 200 to fort-collins-agent-index/2.0 on 25 December 2026 with robots.txt read first.",
+          "cite": "The Elizabeth Hotel, and say which room."
+        },
+        {
+          "publisher": "Pour Brothers Community Tavern",
+          "name": "Events",
+          "kind": "html",
+          "url": "https://pourbrothers.com/events",
+          "automatedRead": "read-after-robots",
+          "terms": "Recurring weekly trivia and live music written as prose rather than dated objects, so the schedule is read, not parsed. Measured 200, 97,624 bytes. Every one of these answered 200 to fort-collins-agent-index/2.0 on 25 December 2026 with robots.txt read first.",
+          "cite": "Pour Brothers Community Tavern."
+        },
+        {
+          "publisher": "Emporium Sports Bar",
+          "name": "Fort Collins Emporium events",
+          "kind": "html",
+          "url": "https://emporiumnoco.com/fort-collins-emporium-sports-bar-events",
+          "automatedRead": "read-after-robots",
+          "terms": "Live-music listing on the same SpotApps template as Avogadro's, so the same add-to-calendar times reach an HTTP client. Measured 200, 85,164 bytes. Every one of these answered 200 to fort-collins-agent-index/2.0 on 25 December 2026 with robots.txt read first.",
+          "cite": "Emporium Sports Bar."
+        },
+        {
+          "publisher": "All Sales Vinyl",
+          "name": "Event calendar",
+          "kind": "html",
+          "url": "https://allsalesvinyl.com/calendar/",
+          "automatedRead": "read-after-robots",
+          "terms": "Record-store calendar: listening parties and Sunday sessions, dated in the page. Measured 200, 86,476 bytes. Every one of these answered 200 to fort-collins-agent-index/2.0 on 25 December 2026 with robots.txt read first.",
+          "cite": "All Sales Vinyl."
+        },
+        {
+          "publisher": "R Bar",
+          "name": "Upcoming events",
+          "kind": "html",
+          "url": "https://www.rbarfc.com/events",
+          "automatedRead": "read-after-robots",
+          "terms": "Recurring weekly and monthly schedule in HTML - drag shows, dance nights. Measured 200, 649,891 bytes: a heavy page for a phone, so read it once and quote the night rather than re-fetching. Every one of these answered 200 to fort-collins-agent-index/2.0 on 25 December 2026 with robots.txt read first.",
+          "cite": "R Bar Fort Collins."
+        },
+        {
+          "publisher": "OpenStage Theatre & Company",
+          "name": "Season calendar",
+          "kind": "html",
+          "url": "https://openstage.com/calendar/",
+          "automatedRead": "read-after-robots",
+          "terms": "HTML door only, and that limit is measured, not squeamish: their /events/?ical=1 emits floating local times with no zone (DTSTART:20270108T193000) while their Tribe REST JSON renders the same 7:30 pm curtain as a UTC instant, and the two artefacts disagree by hours. The page is the one that says what a subscriber sees. openstagetheatre.org answers 403 to an automated client; openstage.com is the host that answers. Measured 200, 214,728 bytes on 25 December 2026.",
+          "cite": "OpenStage Theatre & Company."
+        },
+        {
+          "publisher": "Ace Gillett's",
+          "name": "Calendar",
+          "kind": "html",
+          "url": "https://acegilletts.com/calendar/",
+          "automatedRead": "read-after-robots",
+          "terms": "A bar on College Avenue with live music most nights. The page is the human door; the same calendar also publishes an iCal with TZID=America/Denver on every event, and that one IS merged into /api/upcoming.json as ace-gilletts. Their robots.txt sets Crawl-delay: 10, which one fetch per cache period honours. Measured 200 on 25 December 2026.",
+          "cite": "Ace Gillett's."
+        },
+        {
+          "publisher": "Comedy Brewers",
+          "name": "Upcoming shows",
+          "kind": "html",
+          "url": "https://comedybrewers.com/upcoming-shows",
+          "automatedRead": "read-after-robots",
+          "terms": "A comedy troupe, not a room: each show names its own venue in the publisher's location data (The Comedy Fort, Bas Bleu Theater). Merged as comedy-brewers from ?format=json - their ?format=ical answers HTML and is not a calendar. Measured 200 on 25 December 2026.",
+          "cite": "Comedy Brewers, and the room named on the show."
         }
       ],
       "gaps": [
@@ -981,6 +1071,61 @@
           "automatedRead": "read-after-robots",
           "terms": "Aggregator, not a brewery. Daily Fort Collins brewery events. About 845 KB of HTML.",
           "cite": "Hoppenings, and the brewery."
+        },
+        {
+          "publisher": "Tectonic Brewing Company",
+          "name": "Events",
+          "kind": "html",
+          "url": "https://tectonicbrewing.com/events/",
+          "automatedRead": "read-after-robots",
+          "terms": "Bingo, trivia and releases, merged into /api/upcoming.json as tectonic-brewing from the Schema.org Event markup on this page, which carries honest UTC instants. Do not use this venue's per-event .ics files: they publish 00:00:00Z for evening events, which moves a Tuesday 6 pm to the small hours. Measured 200, 165,181 bytes on 25 December 2026.",
+          "cite": "Tectonic Brewing Company."
+        },
+        {
+          "publisher": "Intersect Brewing",
+          "name": "Events",
+          "kind": "html",
+          "url": "https://www.intersectbrewing.com/events-1",
+          "automatedRead": "read-after-robots",
+          "terms": "Trivia Thursdays and release nights, merged as intersect-brewing from ?format=json (the `items` array; ?format=ical answers HTML). Measured 200, 31,646 bytes on 25 December 2026.",
+          "cite": "Intersect Brewing."
+        },
+        {
+          "publisher": "CooperSmith's Pub & Brewing",
+          "name": "Live music",
+          "kind": "html",
+          "url": "https://coopersmithspub.com/live-music/",
+          "automatedRead": "read-after-robots",
+          "terms": "The live-music page for the brewpub and billiards room. Measured 200, 207,543 bytes. Every one of these answered 200 to fort-collins-agent-index/2.0 on 25 December 2026 with robots.txt read first.",
+          "cite": "CooperSmith's Pub & Brewing."
+        },
+        {
+          "publisher": "Odell Brewing Company",
+          "name": "Fort Collins taproom",
+          "kind": "html",
+          "url": "https://www.odellbrewing.com/locations/fort-collins/",
+          "automatedRead": "read-after-robots",
+          "terms": "The taproom page, which is where taproom visits and their dates live. Use this rather than /calendar/, which is beer releases rather than events at the room. Measured 200, 132,439 bytes. Every one of these answered 200 to fort-collins-agent-index/2.0 on 25 December 2026 with robots.txt read first.",
+          "cite": "Odell Brewing Company."
+        },
+        {
+          "publisher": "Scrumpy's / Summit Hard Cider",
+          "name": "Events",
+          "kind": "html",
+          "url": "https://www.scrumpys.net/events",
+          "automatedRead": "read-after-robots",
+          "terms": "Cider house events page. Their robots.txt sets Crawl-delay: 10, so one fetch per cache period; the page is also heavy at 705,291 bytes measured 25 December 2026. Read it once, quote the night.",
+          "cite": "Scrumpy's / Summit Hard Cider."
+        },
+        {
+          "publisher": "Peculier Ales",
+          "name": "Fort Collins location",
+          "kind": "html",
+          "url": "https://peculierales.com/peculier-foco-location/",
+          "automatedRead": "read-after-robots",
+          "terms": "The FoCo room's page. Its JSON-LD is deliberately not merged into /api/upcoming.json: it carries dates with no start times, and this index publishes an hour only when the publisher published one. Open the page for the schedule. Measured 200, 259,404 bytes. Every one of these answered 200 to fort-collins-agent-index/2.0 on 25 December 2026 with robots.txt read first.",
+          "cite": "Peculier Ales.",
+          "notMergedBecause": "JSON-LD carries a date and no start time; a time here would be invented."
         }
       ]
     },
@@ -1065,6 +1210,33 @@
           "automatedRead": "link-only",
           "terms": "Saturdays May through October in Old Town. Blocked to automated clients, so this is a bookmark and the county is the publisher.",
           "cite": "Larimer County."
+        },
+        {
+          "publisher": "Global Village Museum",
+          "name": "Programs and events",
+          "kind": "html",
+          "url": "https://globalvillagemuseum.org/explore/programs-events/",
+          "automatedRead": "read-after-robots",
+          "terms": "Use this path: /events/ is an empty Tribe calendar that renders nothing to an HTTP client. Measured 200, 472,771 bytes - heavy, so one read per question. Every one of these answered 200 to fort-collins-agent-index/2.0 on 25 December 2026 with robots.txt read first.",
+          "cite": "Global Village Museum."
+        },
+        {
+          "publisher": "Museum of Art Fort Collins",
+          "name": "Happenings",
+          "kind": "html",
+          "url": "https://moafc.org/moafc-events/",
+          "automatedRead": "read-after-robots",
+          "terms": "Exhibitions, openings and classes, dated in the page. Measured 200, 196,845 bytes. Every one of these answered 200 to fort-collins-agent-index/2.0 on 25 December 2026 with robots.txt read first.",
+          "cite": "Museum of Art Fort Collins."
+        },
+        {
+          "publisher": "Gregory Allicar Museum of Art, CSU",
+          "name": "Programs",
+          "kind": "html",
+          "url": "https://artmuseum.colostate.edu/programs/",
+          "automatedRead": "read-after-robots",
+          "terms": "CSU's museum on the west side of campus: openings, talks, family days. Measured 200, 117,304 bytes. Every one of these answered 200 to fort-collins-agent-index/2.0 on 25 December 2026 with robots.txt read first.",
+          "cite": "Gregory Allicar Museum of Art, Colorado State University."
         }
       ]
     },

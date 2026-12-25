@@ -76,6 +76,69 @@ const SOURCES = [
     category: "third-party directory",
     note: "A directory, not a venue. Cite Eventbrite and the organiser named on the event page.",
   },
+  // The four below joined on 25 December 2026, after each was read with this file's own
+  // user agent and its robots.txt checked first. Every one publishes a dated start for its
+  // own room, which is the only thing that earns a place here.
+  {
+    id: "ace-gilletts",
+    publisher: "Ace Gillett's",
+    door: "https://acegilletts.com/calendar/",
+    fetchUrl: "https://acegilletts.com/events/?ical=1",
+    home: "https://acegilletts.com/",
+    host: "acegilletts.com",
+    kind: "ical",
+    category: "bar and live music",
+    defaultVenue: "Ace Gillett's",
+    // The Events Calendar feed states its zone on every event rather than leaving a
+    // parser to guess: DTSTART;TZID=America/Denver:20261225T170000, measured 25 December
+    // 2026 (8 VEVENTs, 9,249 bytes). The happy hour is real and so is the 5 pm.
+    note: "The Events Calendar export. Every event carries TZID=America/Denver, so no clock is inferred. Their robots.txt sets Crawl-delay: 10 - one fetch per cache period honours that.",
+  },
+  {
+    id: "tectonic-brewing",
+    publisher: "Tectonic Brewing Company",
+    door: "https://tectonicbrewing.com/events/",
+    host: "tectonicbrewing.com",
+    kind: "jsonld",
+    category: "brewery",
+    // 88 Schema.org Event objects sit in the events page HTML, measured 25 December 2026,
+    // with UTC instants that convert honestly: 2026-12-30T01:00:00.000Z is Tuesday 6 pm in
+    // Fort Collins. Do not be tempted by the per-event .ics files - they carry 00:00:00Z
+    // for events that start in the evening, which would move every show to the small hours.
+    //
+    // Their own item `url` points at Facebook. safeUrl() sends the item back to Tectonic's
+    // events page instead, so nothing published here links to a room that did not write it.
+    // Open the events page for the Facebook listing if you need it.
+    note: "Schema.org Event JSON-LD in the events page. Item links are Facebook URLs; this index links the item to Tectonic's own page and says so. Ignore this venue's per-event .ics files: their times are 00:00:00Z and wrong.",
+  },
+  {
+    id: "comedy-brewers",
+    publisher: "Comedy Brewers",
+    door: "https://comedybrewers.com/upcoming-shows",
+    fetchUrl: "https://comedybrewers.com/upcoming-shows?format=json",
+    host: "comedybrewers.com",
+    kind: "squarespace-json",
+    category: "comedy",
+    // A troupe, not a room: its own location block names the venue for each show (The
+    // Comedy Fort, Bas Bleu Theater), so `defaultVenue` is deliberately absent - a troupe
+    // default would mislabel a Bas Bleu night as playing somewhere else. Measured
+    // 25 December 2026: `?format=json` gives the `upcoming` array with epoch-ms startDate;
+    // `?format=ical` answers HTML and is not a calendar.
+    note: "A comedy troupe that plays Fort Collins rooms. Each item's venue comes from the publisher's own location.addressTitle, never from a default. Cite Comedy Brewers and the room named on the item.",
+  },
+  {
+    id: "intersect-brewing",
+    publisher: "Intersect Brewing",
+    door: "https://www.intersectbrewing.com/events-1",
+    fetchUrl: "https://www.intersectbrewing.com/events-1?format=json",
+    host: "intersectbrewing.com",
+    kind: "squarespace-json",
+    category: "brewery",
+    defaultVenue: "Intersect Brewing",
+    // Same export as Purpose, except this collection answers `items` rather than `upcoming`
+    // (6 items, 31,646 bytes, 25 December 2026), and `?format=ical` answers HTML.
+    note: "Squarespace JSON, the `items` array. Trivia and release nights; the hour is in the payload, not guessed.",
+  },
 ];
 
 // Recorded so an assistant knows what is NOT here, and why.
@@ -89,6 +152,11 @@ const SKIPPED = [
   { id: "fort-collins-live", publisher: "Fort Collins Live", reason: "Aggregator HTML." },
   { id: "hoppenings", publisher: "Hoppenings", reason: "Aggregator HTML, about 845 KB." },
   { id: "meetup", publisher: "Meetup", reason: "No bulk export." },
+  // Decided on 25 December 2026 after measuring the feed, not on a hunch. Each of these is
+  // a live door in llms.txt with a calendar next to it that this file refuses to merge.
+  { id: "openstage-calendar", publisher: "OpenStage Theatre & Company", door: "https://openstage.com/calendar/", reason: "HTML door yes, merge no. Measured 25 December 2026: their /events/?ical=1 emits floating local times with no zone at all (DTSTART:20270108T193000), and their Tribe REST JSON renders the same 7:30 pm as a UTC instant. Two artefacts from one calendar that disagree about what clock a Fort Collins curtain time is in. The index will not pick a winner on a Tuesday and be an hour late on a Sunday, so it publishes the page." },
+  { id: "tectonic-per-event-ics", publisher: "Tectonic Brewing Company", reason: "The venue is merged from its Schema.org Event markup, which carries real UTC instants. Its per-event .ics files publish 00:00:00Z for evening events. One of those is wrong and the page markup is the one that matches the door." },
+  { id: "haunted-game-cafe-ics", publisher: "Haunted Game Cafe", reason: "Its calendar is a Google Calendar ICS, and calendar.google.com/robots.txt disallows everything for every user agent. A door to the cafe's own page is the answer; polling Google against their stated policy is not." },
   { id: "city-of-fort-collins", publisher: "City of Fort Collins", reason: "Not a refusal - that was a browser costume, and this line was wrong. Measured on 20 December 2026 (about 21:50 Denver) from this function's own egress: the event calendar, utility outages, council meetings and the Gardens at Spring Creek all answer 200 to fort-collins-agent-index/2.0, and they answer 200 from an ordinary network too. It is skipped because there is nothing to merge: no events RSS or JSON was ever found on fortcollins.gov, so its calendar is a page to open and read, not a stream to poll. The machine-readable City doors that do exist are the CivicClerk API and the open-data endpoints, both published in llms.txt." },
   { id: "statewide-feeds", publisher: "Various", reason: "Out of scope: this file answers Fort Collins." },
   {
@@ -196,7 +264,8 @@ function fromICal(body, source) {
 // WARNING, and read it before adding a source: "the publisher's zone is Denver" is a
 // decision about THIS index's scope, not a property of iCal. Every source here is a Fort
 // Collins or Colorado publisher, so treating a floating or TZID-less time as Denver wall
-// clock is right for all four of them and quietly wrong for anyone else - a feed from Salt
+// clock is right for every source merged as of 25 December 2026 (eight, all Fort Collins or
+// Colorado publishers) and quietly wrong for anyone else - a feed from Salt
 // Lake City or Chicago would be shifted by an hour or two with nothing complaining, and a
 // shifted time is exactly the bug class this file has already been burned by once (UTC
 // midnight making every Sunday event a Saturday 5 pm). Do not add a non-local feed to this
@@ -289,7 +358,10 @@ function clean(s) {
 
 function fromSquarespace(json, source) {
   const out = [];
-  for (const it of json.upcoming || []) {
+  // Two shapes, both Squarespace collection JSON with epoch-millisecond startDate: the
+  // events collection answers `upcoming` (Purpose, Comedy Brewers) and a plain page
+  // collection answers `items` (Intersect). Measured 25 December 2026 on all three.
+  for (const it of json.upcoming || json.items || []) {
     const start = Number(it.startDate);
     if (!Number.isFinite(start)) continue;
     const end = Number(it.endDate);
@@ -309,7 +381,9 @@ function fromSquarespace(json, source) {
       area: null,
       publisher: source.publisher,
       publisherUrl: source.home || null,
-      url: safeUrl(it.fullUrl ? `https://purposebrewing.com${it.fullUrl}` : null, source),
+      // Resolved against the source's own door, so a relative fullUrl lands on that
+      // publisher and not on whoever's name is next in this file.
+      url: safeUrl(it.fullUrl, source),
       sourceDoor: source.door,
       sourceId: source.id,
       category: source.category,
@@ -449,11 +523,19 @@ const BASE = "https://fort-collins.vercel.app";
 // agree, because a promise written in two places is a promise that drifts.
 //
 // 20 December 2026: 3600 became 10800, and stale-serve 86400 became 21600. The
-// reason is measured, not felt. A rebuild costs 147 KB on the wire across the four
+// reason is measured, not felt. A rebuild cost 147 KB on the wire across the four
 // sources that answer - Poudre Libraries 24,810 bytes because that feed answers
 // `Accept-Encoding: gzip` with `identity`, Eventbrite 98,130, Purpose 20,148, csurams
 // 7,200 because those three gzip - so an hourly rebuild is about 108 MB a month and a
-// three-hourly one about 36 MB. The change was made for the second reason in the note
+// three-hourly one about 36 MB.
+//
+// 25 December 2026, re-measured the same way after the four rooms joined: 218,100 bytes a
+// rebuild, so about 162 MB a month hourly and about 54 MB three-hourly. The four new feeds
+// cost 30,712 bytes between them - Ace Gillett's 1,982, Tectonic 7,218, Comedy Brewers
+// 14,448, Intersect 7,064 - which is cheap because two of them are small JSON and one is a
+// nine kilobyte iCal. Libraries alone went 24,810 → 63,966 with nothing about the method
+// changing: the holiday fortnight simply holds more events inside the window. Numbers like
+// these are a snapshot of a date range, not a constant, so quote the date with them. The change was made for the second reason in the note
 // below, not to save money: these feeds move slowly, and a stale window that is SHORTER
 // than the rebuild interval is the thing that actually lies to people. Tightening
 // stale-serve from a day to six hours caps how long an unwatched origin failure can keep
