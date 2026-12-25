@@ -76,7 +76,7 @@ Everything the site serves is under `/`, and the code behind it is in this repo 
 
 `index.md` and `llms.txt` are the same bytes. Change one, copy it over the other.
 
-19 topics and **179 URLs published** — `tools/check-doors.py` counts them and fails the run if
+19 topics and **183 URLs published** — `tools/check-doors.py` counts them and fails the run if
 this sentence drifts, because the figure before it had already rotted once. New since the first
 cut: trails and river data, breweries,
 museums, markets and local news, and air quality. High school now carries one row
@@ -89,12 +89,17 @@ three hours with six hours of stale-serve. It exists so "what's on tonight" cost
 fetch instead of four to six doors, and it publishes its own `freshness` block so an agent
 can tell how old a copy it is holding.
 
-It merges eight feeds, and only sources whose own payload carries a start: the Poudre
+It merges ten feeds, and only sources whose own payload carries a start: the Poudre
 Libraries iCal, the Colorado State Athletics iCal, Purpose Brewing's Squarespace JSON,
 Eventbrite's Schema.org JSON-LD, Ace Gillett's iCal, Tectonic Brewing's Schema.org Event
-markup, Comedy Brewers' Squarespace JSON, and Intersect Brewing's Squarespace JSON. The four
-rooms joined on 25 December 2026, each read with this index's own user agent after its
-robots.txt, and each one earns its place by publishing a dated start for its own room.
+markup, Comedy Brewers' Squarespace JSON, Intersect Brewing's Squarespace JSON, and two
+WordPress The Events Calendar feeds — Bohemian Live Music (Washington's and The Armory) and
+Wolverine Farm Publick House. Those six joined on 25 December 2026, each read with this
+index's own user agent after its robots.txt, and each earns its place by publishing a dated
+start for its own room. The two Tribe feeds are the only ones read through a strict gate:
+status 200 **and** a JSON content type, because both sit behind SiteGround, which answers
+some cloud IP space with `HTTP 202` and `SG-Captcha: challenge` and HTML. A challenge is a
+reason in `sources`, never a parse error and never an invented event.
 ColoradoInfo's Fort Collins tag moved to `skippedSources` on 20 December 2026 holding one
 event dated 9 April 2027. Everything else is recorded in
 the payload under `skippedSources` with the reason, so a quiet feed is never mistaken

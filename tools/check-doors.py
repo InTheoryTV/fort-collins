@@ -475,6 +475,8 @@ def check_repo_consistency():
         "tectonic-brewing": "Tectonic Brewing",
         "comedy-brewers": "Comedy Brewers",
         "intersect-brewing": "Intersect Brewing",
+        "bohemian-live-music": "Bohemian Live Music",
+        "wolverine-farm": "Wolverine Farm Publick House",
     }
     unknown = [i for i in merged_ids if i not in prose_name]
     if unknown:
@@ -486,7 +488,7 @@ def check_repo_consistency():
         problems.append("api/upcoming.mjs: the SOURCES array was not found, so no merge claim anywhere can be checked")
     merged_names = [prose_name[i] for i in merged_ids if i in prose_name]
 
-    word = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 8: "eight", 12: "twelve", 24: "twenty-four"}
+    word = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten", 11: "eleven", 12: "twelve", 24: "twenty-four"}
     word_for = word.get
     # Spelled-out numerals, so prose that says "eight feeds" can be held against a list
     # that is eight long. Extend it if the window or the source count ever needs another word.

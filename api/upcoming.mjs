@@ -24,6 +24,11 @@ const PER_SOURCE_TIMEOUT_MS = 25000;
 const WINDOW_DAYS_DEFAULT = 14;
 const WINDOW_DAYS_MAX = 60;
 const PER_SOURCE_CAP = 60;
+// One page, big enough for both Tribe calendars measured 25 December 2026 (32 and 83 events
+// in their whole upcoming list, and none of them holding more than 50 inside a fortnight).
+// Not 100: this asks a small hosting plan for data on an hourly timer, and a truncated page
+// is reported in the source record rather than widened silently.
+const TRIBE_PER_PAGE = 50;
 
 const UA =
   "fort-collins-agent-index/2.0 (+https://fort-collins.vercel.app/llms.txt; TheoryWorks.agency free demonstration)";
@@ -144,6 +149,44 @@ const SOURCES = [
     // Same export as Purpose, except this collection answers `items` rather than `upcoming`
     // (6 items, 31,646 bytes, 25 December 2026), and `?format=ical` answers HTML.
     note: "Squarespace JSON, the `items` array. Trivia and release nights; the hour is in the payload, not guessed.",
+  },
+  // Two WordPress The Events Calendar REST feeds, added 25 December 2026. Both hosts sit
+  // behind SiteGround, which answers some cloud IP space with HTTP 202 and `SG-Captcha:
+  // challenge` while answering a residential address 200. That is why `kind: "tribe-json"`
+  // and `requiresJsonContentType` exist rather than reusing the JSON-LD path: a challenge page
+  // must become a stated reason in `sources`, never a parse error and never twenty invented
+  // events. robots.txt allows /wp-json/ on both, and neither asks for a key.
+  {
+    id: "bohemian-live-music",
+    publisher: "Bohemian Live Music",
+    door: "https://bohemianlivemusic.org/events/",
+    tribeBase: "https://bohemianlivemusic.org/wp-json/tribe/events/v1/events",
+    home: "https://bohemianlivemusic.org/",
+    host: "bohemianlivemusic.org",
+    kind: "tribe-json",
+    requiresJsonContentType: true,
+    category: "live music",
+    // No defaultVenue on purpose: this promoter runs two rooms and every event says which
+    // one. Reference point checked 25 December 2026 - Railroad Earth, start_date
+    // 2027-01-14 20:00:00, utc_start_date 2027-01-15 03:00:00, timezone America/Denver.
+    note: "Two rooms, Washington's at 132 Laporte Ave and The Armory at 314 E Mountain Ave, and each event names its own venue. Their next show can be weeks out: nothing in the window is not a broken feed, so read nextStart.",
+  },
+  {
+    id: "wolverine-farm",
+    publisher: "Wolverine Farm Publick House",
+    door: "https://www.wolverinefarm.org/events/",
+    tribeBase: "https://www.wolverinefarm.org/wp-json/tribe/events/v1/events",
+    home: "https://www.wolverinefarm.org/",
+    host: "wolverinefarm.org",
+    kind: "tribe-json",
+    requiresJsonContentType: true,
+    category: "bar and live music",
+    defaultVenue: "Wolverine Farm Publick House, 316 Willow St, Fort Collins",
+    // Their items carry an empty venue array on every one - measured on all of the first 50
+    // on 25 December 2026 - so the venue is this calendar's own fixed address rather than an
+    // invented one. Reference point checked the same day: Queer Writes, start_date
+    // 2026-12-28 18:00:00, utc_start_date 2026-12-29 01:00:00, timezone America/Denver.
+    note: "The River District creative outpost at 316 Willow St. Their items carry no venue field, so the address here is the source's own. Their calendar also carries closure notices as events (\"Closed for the Holiday\") - that is the publisher being helpful, not an evening to attend, so read the title. One all-day item in the window on 25 December 2026 was published as a day with start null, not as midnight.",
   },
 ];
 
@@ -467,6 +510,72 @@ function fromJsonLd(htmlBody, source) {
   return out;
 }
 
+// The Events Calendar REST API. It is the one WordPress feed shape worth merging here:
+// each event carries start_date in the publisher's zone AND utc_start_date, so the instant
+// is published rather than inferred. That is precisely what disqualified OpenStage, whose
+// iCal emits floating local times while its Tribe JSON renders the same curtain time as a
+// UTC instant - two artefacts, one calendar, hours apart. Here there is only one artefact and
+// it states its clock.
+//
+// all_day events get a date and no hour. Wolverine Farm's window held one on 25 December
+// 2026 ("closing early"), and an all-day item dressed as 12:00 am is the same class of lie
+// as a bare date read as UTC midnight.
+function fromTribe(json, source, record) {
+  const out = [];
+  const items = Array.isArray(json?.events) ? json.events : [];
+  for (const e of items) {
+    const title = clean(e.title);
+    const url = safeUrl(e.url, source);
+    if (!title || !url) continue;
+    const dayOnly = e.all_day === true || !e.utc_start_date;
+    if (dayOnly) {
+      const day = String(e.start_date || "").slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) continue;
+      out.push({
+        title, date: day, start: null, startUtc: null, end: null,
+        venue: tribeVenue(e, source),
+        area: null,
+        publisher: source.publisher, publisherUrl: source.home || null,
+        url, sourceDoor: source.door, sourceId: source.id, category: source.category,
+        dateBasis: "the publisher marked this all day: a calendar day with no hour",
+      });
+      continue;
+    }
+    const iso = `${String(e.utc_start_date).replace(" ", "T")}Z`;
+    const [startWall, startUtc] = logInDenver(iso);
+    if (!startWall) continue;
+    const endIso = e.utc_end_date ? `${String(e.utc_end_date).replace(" ", "T")}Z` : null;
+    out.push({
+      title, start: startWall, startUtc,
+      end: endIso ? logInDenver(endIso)[0] : null,
+      venue: tribeVenue(e, source),
+      area: null,
+      publisher: source.publisher, publisherUrl: source.home || null,
+      url, sourceDoor: source.door, sourceId: source.id, category: source.category,
+      dateBasis: "utc_start_date as published, shown in America/Denver",
+    });
+  }
+  // Their own total is the publisher's count of matching events. If a window is bigger than
+  // the page asked for, say so in the record instead of quietly returning a short list.
+  if (Number.isFinite(json?.total) && json.total > items.length) {
+    record.pageTruncated = { returned: items.length, publisherTotal: json.total };
+  }
+  return out;
+}
+
+function tribeVenue(e, source) {
+  // Bohemian names the room per event (Washington's, The Armory) in a venue object.
+  // Wolverine Farm's venue is an empty array on every item, which is a fact about that
+  // calendar, so the source's own defaultVenue - their address - is used and is true.
+  const v = e.venue;
+  if (v && !Array.isArray(v) && typeof v === "object") {
+    const name = clean(v.venue || v.name);
+    const show = clean(v.show_name);
+    if (name) return show ? `${name}, ${show}` : name;
+  }
+  return source.defaultVenue || null;
+}
+
 async function grab(url, timeout) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeout);
@@ -477,7 +586,15 @@ async function grab(url, timeout) {
       signal: ctrl.signal,
     });
     const body = await res.text();
-    return { status: res.status, body };
+    return {
+      status: res.status,
+      body,
+      contentType: res.headers.get("content-type") || "",
+      // SiteGround answers a bot it distrusts with HTTP 202 and `SG-Captcha: challenge`,
+      // and the body is HTML. Grabbing the header here means the source record can say
+      // which wall it met instead of guessing from a status code.
+      captcha: res.headers.get("sg-captcha") || null,
+    };
   } finally {
     clearTimeout(timer);
   }
@@ -492,15 +609,26 @@ async function collect(source) {
   };
   const t0 = Date.now();
   try {
-    const { status, body } = await grab(source.fetchUrl || source.door, source.timeoutMs || PER_SOURCE_TIMEOUT_MS);
+    const { status, body, contentType, captcha } = await grab(source.fetchUrl || source.door, source.timeoutMs || PER_SOURCE_TIMEOUT_MS);
     record.httpStatus = status;
+    record.contentType = contentType || null;
+    if (captcha) record.captchaChallenge = captcha;
     record.ms = Date.now() - t0;
     if (status !== 200) {
-      record.reason = `source answered ${status}; skipped for this run`;
+      record.reason = `source answered ${status}${captcha ? ` with SG-Captcha: ${captcha}` : ""}; skipped for this run, and the body was not parsed`;
+      return { record, events: [] };
+    }
+    // A 200 is not enough for the hosts behind a challenge wall. SiteGround can answer an
+    // automated client with 200 and an HTML page, and JSON.parse of a challenge page throws
+    // inside the try below, which is a crash-shaped reason rather than a stated one. So a
+    // JSON source has to arrive as JSON, and says so in its own record when it does not.
+    if (source.requiresJsonContentType && !/json/i.test(contentType)) {
+      record.reason = `source answered 200 with Content-Type ${contentType || "unset"}, not JSON${captcha ? `, and SG-Captcha: ${captcha}` : ""}. Skipped for this run; HTML was not parsed as events.`;
       return { record, events: [] };
     }
     let events = [];
     if (source.kind === "ical") events = fromICal(body, source);
+    else if (source.kind === "tribe-json") events = fromTribe(JSON.parse(body), source, record);
     else if (source.kind === "squarespace-json") events = fromSquarespace(JSON.parse(body), source);
     else if (source.kind === "jsonld") events = fromJsonLd(body, source);
     record.included = true;
@@ -582,10 +710,16 @@ export default async function handler(req, res) {
     // 2026-12-21T06:30Z: toISOString gives 2026-12-21, Denver gives 2026-12-20.
     const dayOf = (d) => new Intl.DateTimeFormat("en-CA", { timeZone: DENVER, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
     const sliceEnd = new Date(until.getTime() + 864e5);
-    const targets = SOURCES.map((s) =>
+    const targets = SOURCES.map((s) => {
       // `end` stays exclusive and one day past the last published day.
-      s.sliceable ? { ...s, fetchUrl: `${s.door}?start=${dayOf(now)}&end=${dayOf(sliceEnd)}` } : s,
-    );
+      if (s.sliceable) return { ...s, fetchUrl: `${s.door}?start=${dayOf(now)}&end=${dayOf(sliceEnd)}` };
+      // Tribe REST: start_date only, never end_date. Measured 25 December 2026 on Bohemian -
+      // a bounded query returns 0 for the next fortnight because their next show is 14 January,
+      // which is true but useless here, whereas start_date alone returns the upcoming list and
+      // lets nextStart stay meaningful ("nothing in the window, next one is Jan 14").
+      if (s.tribeBase) return { ...s, fetchUrl: `${s.tribeBase}?per_page=${TRIBE_PER_PAGE}&start_date=${dayOf(now)}` };
+      return s;
+    });
     results = await Promise.all(targets.map(collect));
 
     // Denver calendar-day bounds, so a publisher that gives a day and no hour is

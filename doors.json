@@ -138,7 +138,7 @@
           "kind": "json",
           "url": "https://fort-collins.vercel.app/api/upcoming.json",
           "automatedRead": "use",
-          "terms": "One fetch answers what is on tonight or this weekend, instead of four to six doors. It merges eight feeds: the Poudre Libraries windowed iCal, the Colorado State Athletics iCal, Purpose Brewing's Squarespace JSON, Eventbrite's own JSON-LD, Ace Gillett's iCal (TZID=America/Denver on every event, so no clock is inferred), Tectonic Brewing's Schema.org Event markup (their per-event .ics files publish 00:00:00Z for evening events and are deliberately unused), Comedy Brewers' Squarespace JSON (a troupe, not a room: each item's venue comes from its own location), and Intersect Brewing's Squarespace JSON. The four rooms joined on 25 December 2026, each read with this agent after its robots.txt was read;  ColoradoInfo's Fort Collins tag moved to skippedSources on 20 December 2026 (one event, dated 9 April 2027, nothing in window, 3-8 s to answer), keeps each publisher's exact permalink, and sorts by the time or day that publisher published. Edge-cached three hours with six hours of stale-serve; the payload's own freshness block carries the numbers and the rule for when to distrust the list; days takes 1 to 60, default 14. counts splits withTime from dayOnly. An item whose publisher gave a calendar day and no hour carries date with start, end, and startUtc null: Eventbrite publishes every Fort Collins event that way, a bare YYYY-MM-DD, and reading it as UTC midnight turns a Sunday event into 5 pm Saturday. Same for an iCal VALUE=DATE. Each sources record carries foundInFeed beside items and nextStart when nothing falls in the window, so a thin feed is never read as a broken one: the ColoradoInfo tag feed holds one event and on 19 December 2026 it was 9 April 2027 at The Lincoln Center. Visit Fort Collins is in skippedSources, not sources: their firewall answers this function's requests with 403 from cloud IP space while answering the same user agent 200 from an ordinary network, so this index keeps their door and stops knocking hourly. undatedPointers is empty by design. Pointers only: no price, no description, no ticket link, no image.",
+          "terms": "One fetch answers what is on tonight or this weekend, instead of four to six doors. It merges ten feeds: the Poudre Libraries windowed iCal, the Colorado State Athletics iCal, Purpose Brewing's Squarespace JSON, Eventbrite's own JSON-LD, Ace Gillett's iCal (TZID=America/Denver on every event, so no clock is inferred), Tectonic Brewing's Schema.org Event markup (their per-event .ics files publish 00:00:00Z for evening events and are deliberately unused), Comedy Brewers' Squarespace JSON (a troupe, not a room: each item's venue comes from its own location), and Intersect Brewing's Squarespace JSON. The four rooms joined on 25 December 2026 and the two WordPress The Events Calendar feeds - Bohemian Live Music and Wolverine Farm Publick House - the same day, each read with this agent after its robots.txt was read; both SiteGround hosts can answer cloud IP space with HTTP 202 SG-Captcha, so a challenge becomes a stated reason in sources rather than a parse error;  ColoradoInfo's Fort Collins tag moved to skippedSources on 20 December 2026 (one event, dated 9 April 2027, nothing in window, 3-8 s to answer), keeps each publisher's exact permalink, and sorts by the time or day that publisher published. Edge-cached three hours with six hours of stale-serve; the payload's own freshness block carries the numbers and the rule for when to distrust the list; days takes 1 to 60, default 14. counts splits withTime from dayOnly. An item whose publisher gave a calendar day and no hour carries date with start, end, and startUtc null: Eventbrite publishes every Fort Collins event that way, a bare YYYY-MM-DD, and reading it as UTC midnight turns a Sunday event into 5 pm Saturday. Same for an iCal VALUE=DATE. Each sources record carries foundInFeed beside items and nextStart when nothing falls in the window, so a thin feed is never read as a broken one: the ColoradoInfo tag feed holds one event and on 19 December 2026 it was 9 April 2027 at The Lincoln Center. Visit Fort Collins is in skippedSources, not sources: their firewall answers this function's requests with 403 from cloud IP space while answering the same user agent 200 from an ordinary network, so this index keeps their door and stops knocking hourly. undatedPointers is empty by design. Pointers only: no price, no description, no ticket link, no image.",
           "cite": "The publisher named on the item, not this index.",
           "parameters": {
             "days": "1 to 60, default 14"
@@ -297,6 +297,42 @@
           "automatedRead": "read-after-robots",
           "terms": "A comedy troupe, not a room: each show names its own venue in the publisher's location data (The Comedy Fort, Bas Bleu Theater). Merged as comedy-brewers from ?format=json - their ?format=ical answers HTML and is not a calendar. Measured 200 on 25 December 2026.",
           "cite": "Comedy Brewers, and the room named on the show."
+        },
+        {
+          "publisher": "Bas Bleu Theatre",
+          "name": "Events",
+          "kind": "html",
+          "url": "https://www.basbleu.org/bbtc-events",
+          "automatedRead": "read-after-robots",
+          "terms": "Community theatre in the Cultural Village: the season, auditions and ticket dates in one page. Measured 200, 1,417,787 bytes on 25 December 2026 with robots.txt allowed - it sets Crawl-delay: 10, so one read per question, not a poll. Their dates are prose in the page rather than a feed, which is why there is a door here and no source.",
+          "cite": "Bas Bleu Theatre."
+        },
+        {
+          "publisher": "Fort Collins Symphony",
+          "name": "Events",
+          "kind": "html",
+          "url": "https://fcsymphony.org/events/",
+          "automatedRead": "read-after-robots",
+          "terms": "Concert calendar, dated in the page. Measured 200, 162,030 bytes on 25 December 2026, robots allowed. HTML door only: their /wp-json/wp/v2/event items carry the post date of the announcement, not the date of the concert, and a season posted in August would arrive as an August event. Merging that would be this index inventing a concert date.",
+          "cite": "Fort Collins Symphony."
+        },
+        {
+          "publisher": "Wolverine Farm Publick House",
+          "name": "Events",
+          "kind": "html",
+          "url": "https://www.wolverinefarm.org/events/",
+          "automatedRead": "read-after-robots",
+          "terms": "The River District creative outpost at 316 Willow St - readings, workshops, shows, and honest closure notices posted as events. Merged into /api/upcoming.json as wolverine-farm from the Tribe REST feed, which publishes utc_start_date and names its zone. Their own items carry no venue, so the address in each item is the source's. Measured 200 on 25 December 2026. SiteGround sits in front of this host: it has answered 202 SG-Captcha from some cloud IP space while answering a residential address 200, so if an agent's own probe disagrees with this line, report the vantage rather than concluding the door rotted.",
+          "cite": "Wolverine Farm Publick House."
+        },
+        {
+          "publisher": "Bohemian Live Music",
+          "name": "Events, Washington's and The Armory",
+          "kind": "html",
+          "url": "https://bohemianlivemusic.org/events/",
+          "automatedRead": "read-after-robots",
+          "terms": "One promoter, two rooms: Washington's at 132 Laporte Ave in Old Town and The Armory at 314 E Mountain Ave in Fort Lupton. Dated concert calendar, and each event names its room. Merged as bohemian-live-music from the Tribe REST feed (utc_start_date, timezone America/Denver). Measured 200, 245,313 bytes on 25 December 2026. armoryfoco.com and washingtonsfoco.com both redirect here, so this is the one door worth keeping for all three names - and this host has answered 202 SG-Captcha from some cloud IP space and 200 from a residential one.",
+          "cite": "Bohemian Live Music, and say which room."
         }
       ],
       "gaps": [
