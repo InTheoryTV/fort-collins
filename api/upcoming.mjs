@@ -74,6 +74,12 @@ const SOURCES = [
     host: "eventbrite.com",
     kind: "jsonld",
     category: "third-party directory",
+    // This publisher's Fort Collins page gives a bare calendar day and nothing else - all
+    // 116 startDates on 19 December 2026, and all 19 items again on 25 December 2026. The
+    // flag is not decoration: tools/check-doors.py --live fails the run if any item from a
+    // date-only publisher carries a clock, which is the only signal that actually separates
+    // a date dressed up as a time from a real 5 pm start (17:00 here IS 00:00Z in winter).
+    dateOnly: true,
     note: "A directory, not a venue. Cite Eventbrite and the organiser named on the event page.",
   },
   // The four below joined on 25 December 2026, after each was read with this file's own
@@ -498,6 +504,7 @@ async function collect(source) {
     else if (source.kind === "squarespace-json") events = fromSquarespace(JSON.parse(body), source);
     else if (source.kind === "jsonld") events = fromJsonLd(body, source);
     record.included = true;
+    record.dateOnlyPublisher = source.dateOnly === true;
     record.foundInFeed = events.length;
     return { record, events };
   } catch (err) {

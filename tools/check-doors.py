@@ -662,11 +662,43 @@ def check_endpoint():
     doubled = [e for e in events if e.get("date") and (e.get("start") or e.get("startUtc"))]
     if doubled:
         problems.append(f"api/upcoming.json: {len(doubled)} items carry a date and a start; a day-only item must have null start")
-    shifted = [e for e in events if str(e.get("startUtc") or "").endswith(("T00:00:00.000Z", "T00:00:00Z"))]
-    if shifted:
+    # The date-only-string bug: a publisher that gives `2026-12-20` and no clock, handed to
+    # / new Date() as UTC midnight, which Denver renders as five o'clock the evening before.
+    # / What used to sit here flagged every item whose startUtc is exactly midnight UTC, and
+    # / that was a wolf. On 25 December 2026 it failed the run over five Ace Gillett's events
+    # / that genuinely start at 17:00 in Fort Collins - and 17:00 here IS 00:00Z. A shifted
+    # / date and a happy hour are arithmetically identical, so looking harder at the time
+    # / cannot ever separate them. What can be checked is the thing that defines the bug: an
+    # / item may carry a clock only when its publisher publishes clocks.
+    clocked_by_date_only = [
+        e for rec in payload.get("sources", []) if rec.get("dateOnlyPublisher")
+        for e in events if e.get("sourceId") == rec.get("id") and e.get("start")
+    ]
+    if clocked_by_date_only:
         problems.append(
-            f"api/upcoming.json: {len(shifted)} items sit on UTC midnight, which is the date-only-string bug"
-            f" reappearing, e.g. {shifted[0].get('title')!r}. Publish the day, not a shifted time."
+            f"api/upcoming.json: {len(clocked_by_date_only)} items from a publisher that gives no clock carry"
+            f" a time, e.g. {clocked_by_date_only[0].get('title')!r} from"
+            f" {clocked_by_date_only[0].get('sourceId')!r}. Publish the day with start null and let the"
+            " link hold the hour."
+        )
+    # And the invariant must not be able to go quiet on its own. The check above only does
+    # something if a source tells the reader it publishes no clock. That truth lives in
+    # api/upcoming.mjs; if the flag is ever dropped, this fails rather than nodding along.
+    if events and not any(rec.get("dateOnlyPublisher") for rec in payload.get("sources", [])):
+        problems.append(
+            "api/upcoming.json: no source declares dateOnlyPublisher, so the check that a"
+            " date-only publisher never carries a clock is inert. Eventbrite's Fort Collins page"
+            " has published a bare calendar day and nothing else on 19 and 25 December 2026. If"
+            " that has changed, say so in api/upcoming.mjs and here; if the flag was dropped,"
+            " put it back. An invariant nobody can see is not an invariant."
+        )
+    on_midnight = [e for e in events if str(e.get("startUtc") or "").endswith(("T00:00:00.000Z", "T00:00:00Z"))]
+    if on_midnight:
+        print(
+            f"  info  {len(on_midnight)} items sit on UTC midnight and are not failures: e.g."
+            f" {on_midnight[0].get('title')!r} at {on_midnight[0].get('start')}, a real Denver evening"
+            " start. Only a publisher that publishes no clock can shift a date this way, and"
+            " that case fails above."
         )
     ok_sources = [s["id"] for s in payload.get("sources", []) if s.get("included")]
     if len(ok_sources) < 3:
